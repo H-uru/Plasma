@@ -111,6 +111,9 @@ public:
     bool Skinned() const { return HasFlag(kSkinned); }
     void SetSkinned(bool b) { SetFlag(kSkinned, b); }
 
+    bool Expired(uint32_t t) const { return Volatile() && (IsDirty() || (fRefTime != t)); }
+    void SetRefTime(uint32_t t) { fRefTime = t; }
+
     void                    Link(plGLVertexBufferRef** back) { plGLDeviceRef::Link((plGLDeviceRef**)back); }
     plGLVertexBufferRef*    GetNext() { return static_cast<plGLVertexBufferRef*>(fNext); }
 
