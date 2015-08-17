@@ -46,6 +46,9 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plPipeline/pl3DPipeline.h"
 #include "plPipeline/hsG3DDeviceSelector.h"
 
+class plGLVertexBufferRef;
+class plIcicle;
+
 class plGLEnumerate
 {
 public:
@@ -64,7 +67,7 @@ class plGLPipeline : public pl3DPipeline<plGLDevice>
 
 public:
     plGLPipeline(hsDisplayHndl display, hsWindowHndl window, const hsG3DDeviceModeRecord *devMode);
-    virtual ~plGLPipeline() = default;
+    virtual ~plGLPipeline();
 
     CLASSNAME_REGISTER(plGLPipeline);
     GETINTERFACE_ANY(plGLPipeline, plPipeline);
@@ -102,6 +105,23 @@ public:
     int GetMaxAntiAlias(int Width, int Height, int ColorDepth) override;
     void ResetDisplayDevice(int Width, int Height, int ColorDepth, bool Windowed, int NumAASamples, int MaxAnisotropicSamples, bool vSync = false  ) override;
     void RenderSpans(plDrawableSpans* ice, const std::vector<int16_t>& visList) override;
+
+protected:
+    void ISetupTransforms(plDrawableSpans* drawable, const plSpan& span, hsMatrix44& lastL2W);
+    void IRenderBufferSpan(const plIcicle& span, hsGDeviceRef* vb, hsGDeviceRef* ib, hsGMaterial* material, uint32_t vStart, uint32_t vLength, uint32_t iStart, uint32_t iLength);
+
+    /**
+     * Only software skinned objects, dynamic decals, and particle systems
+     * currently use the dynamic vertex buffer.
+     */
+    bool IRefreshDynVertices(plGBufferGroup* group, plGLVertexBufferRef* vRef);
+
+    /**
+     * Make sure the buffers underlying this span are ready to be rendered.
+     * Meaning that the underlying GL buffers are in sync with the plasma
+     * buffers.
+     */
+    bool ICheckDynBuffers(plDrawableSpans* drawable, plGBufferGroup* group, const plSpan* span);
 
 private:
     static plGLEnumerate enumerator;
