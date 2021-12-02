@@ -596,6 +596,8 @@ void plGLPipeline::IRenderBufferSpan(const plIcicle& span,
 
     plProfile_BeginTiming(RenderPrim);
 
+    ISetCullMode();
+
     // TEMP
     render.RenderPrims();
 
@@ -604,6 +606,14 @@ void plGLPipeline::IRenderBufferSpan(const plIcicle& span,
     if (plGLVersion() >= 30) {
         glBindVertexArray(0);
     }
+}
+
+void plGLPipeline::ISetCullMode(bool flip)
+{
+    if (!fView.IsViewLeftHanded() ^ !flip)
+        glFrontFace(GL_CCW);
+    else
+        glFrontFace(GL_CW);
 }
 
 bool plGLPipeline::ICheckDynBuffers(plDrawableSpans* drawable, plGBufferGroup* group, const plSpan* spanBase)
