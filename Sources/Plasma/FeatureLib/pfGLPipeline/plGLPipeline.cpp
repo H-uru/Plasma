@@ -165,7 +165,7 @@ void plGLPipeline::CheckVertexBufferRef(plGBufferGroup* owner, uint32_t idx)
     // have an overrun of our dynamic buffer.
     if (!vRef->Volatile()) {
         // If it's a static buffer, allocate a vertex buffer for it.
-        fDevice.CheckStaticVertexBuffer(vRef, owner, idx);
+        fDevice.CheckStaticVertexBuffer(vRef);
 
         // Might want to remove this assert, and replace it with a dirty check
         // if we have static buffers that change very seldom rather than never.
@@ -174,7 +174,7 @@ void plGLPipeline::CheckVertexBufferRef(plGBufferGroup* owner, uint32_t idx)
         // Make sure we're going to be ready to fill it.
         if (!vRef->fData && (vRef->fFormat != owner->GetVertexFormat())) {
             vRef->fData = new uint8_t[vRef->fCount * vRef->fVertexSize];
-            fDevice.FillVolatileVertexBufferRef(vRef, owner, idx);
+            fDevice.BufferVolatileVertexBufferRef(vRef);
         }
     }
 }
@@ -191,12 +191,16 @@ void plGLPipeline::CheckIndexBufferRef(plGBufferGroup* owner, uint32_t idx)
     if (!iRef->IsLinked())
         iRef->Link(&fIdxBuffRefList);
 
-    // Make sure it has all resources created.
-    fDevice.CheckIndexBuffer(iRef);
+    if (!iRef->Volatile()) {
+        // Make sure it has all resources created.
+        fDevice.CheckStaticIndexBuffer(iRef);
 
-    // If it's dirty, refill it.
-    if (iRef->IsDirty())
-        fDevice.FillIndexBufferRef(iRef, owner, idx);
+        // Might want to remove this assert, and replace it with a dirty check
+        // if we have static buffers that change very seldom rather than never.
+        hsAssert(!iRef->IsDirty(), "Non-volatile index buffers should never get dirty");
+    } else {
+        fDevice.FillVolatileIndexBufferRef(iRef);
+    }
 }
 
 bool plGLPipeline::OpenAccess(plAccessSpan& dst, plDrawableSpans* d, const plVertexSpan* span, bool readOnly)
@@ -634,57 +638,13 @@ bool plGLPipeline::ICheckDynBuffers(plDrawableSpans* drawable, plGBufferGroup* g
 
     // If our vertex buffer ref is volatile and the timestamp is off
     // then it needs to be refilled
-    if (vRef->Expired(fVtxRefTime))
-        IRefreshDynVertices(group, vRef);
-
-    if (iRef->IsDirty()) {
-        fDevice.FillIndexBufferRef(iRef, group, span->fIBufferIdx);
-        iRef->SetRebuiltSinceUsed(true);
+    if (vRef->Expired(fVtxRefTime)) {
+        fDevice.FillVolatileVertexBufferRef(vRef);
+        vRef->fRefTime = fVtxRefTime;
     }
+
+    if (iRef->IsDirty())
+        fDevice.FillVolatileIndexBufferRef(iRef);
 
     return false; // No error
-}
-
-bool plGLPipeline::IRefreshDynVertices(plGBufferGroup* group, plGLVertexBufferRef* vRef)
-{
-    ptrdiff_t size = (group->GetVertBufferEnd(vRef->fIndex) - group->GetVertBufferStart(vRef->fIndex)) * vRef->fVertexSize;
-    if (!size)
-        return false; // No error, just nothing to do.
-
-    hsAssert(size > 0, "Bad start and end counts in a group");
-
-    uint8_t* vData;
-    if (vRef->fData)
-        vData = vRef->fData;
-    else
-        vData = group->GetVertBufferData(vRef->fIndex) + group->GetVertBufferStart(vRef->fIndex) * vRef->fVertexSize;
-
-    if (!vRef->fRef) {
-        if (plGLVersion() >= 45) {
-            glCreateVertexArrays(1, &vRef->fVAO);
-            glCreateBuffers(1, &vRef->fRef);
-            glNamedBufferStorage(vRef->fRef, size, vData, GL_DYNAMIC_STORAGE_BIT);
-        } else {
-            if (plGLVersion() >= 30) {
-                glGenVertexArrays(1, &vRef->fVAO);
-                glBindVertexArray(vRef->fVAO);
-            }
-
-            glGenBuffers(1, &vRef->fRef);
-            glBindBuffer(GL_ARRAY_BUFFER, vRef->fRef);
-            glBufferData(GL_ARRAY_BUFFER, size, vData, GL_DYNAMIC_DRAW);
-        }
-    } else {
-        if (plGLVersion() >= 45) {
-            glNamedBufferSubData(vRef->fRef, 0, size, vData);
-        } else {
-            glBindBuffer(GL_ARRAY_BUFFER, vRef->fRef);
-            glBufferSubData(GL_ARRAY_BUFFER, 0, size, vData);
-        }
-    }
-
-    vRef->fRefTime = fVtxRefTime;
-    vRef->SetDirty(false);
-
-    return false;
 }
