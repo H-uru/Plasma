@@ -59,7 +59,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 static bool fillDeviceRecord(hsG3DDeviceRecord& devRec, const ST::string& driverName,
         uint32_t provider, hsDisplayHndl display)
 {
-    if (plGLVersion() < 21)
+    if (epoxy_gl_version() < 21)
         return false;
 
     devRec.SetG3DDeviceType(hsG3DDeviceSelector::kDevTypeOpenGL);

@@ -50,6 +50,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plStatusLog/plStatusLog.h"
 
 int plGLVersionOverride = 0;
+int plGLVersionReal = 0;
 
 #pragma region EGL_Init
 #ifdef USE_EGL
@@ -306,6 +307,76 @@ void InitCGLDevice(plGLDevice* dev)
 #endif // HS_BUILD_FOR_MACOS
 #pragma endregion CGL_Init
 
+#pragma region GLX_Init
+#ifdef USE_X11
+#include "hsOptionalCall.h"
+#include <epoxy/glx.h>
+#include <X11/Xlib.h>
+
+hsOptionalCallDecl("libX11", XFree);
+
+void InitGLXDevice(plGLDevice* dev)
+{
+    Display* display = reinterpret_cast<Display*>(dev->fDevice);
+    Window window = reinterpret_cast<Window>(dev->fWindow);
+    XVisualInfo* visinfo = nullptr;
+    GLXContext context = nullptr;
+
+    do {
+        if (!display) {
+            dev->fErrorMsg = "Could not get the display";
+            break;
+        }
+
+        int attribs[] = {
+            GLX_RGBA,
+            GLX_DOUBLEBUFFER,
+            GLX_RED_SIZE, 1,
+            GLX_GREEN_SIZE, 1,
+            GLX_BLUE_SIZE, 1,
+            GLX_DEPTH_SIZE, 1,
+            None
+        };
+
+        int screen = DefaultScreen(display);
+        visinfo = glXChooseVisual(display, screen, attribs);
+        if (!visinfo) {
+            dev->fErrorMsg = "Could not find appropriate pixel config";
+            break;
+        }
+
+        context = glXCreateContext(display, visinfo, False, True);
+        if (!context) {
+            dev->fErrorMsg = "Unable to create rendering context";
+            break;
+        }
+
+        if (glXMakeCurrent(display, window, context) != True) {
+            dev->fErrorMsg = "Failed to attach EGL context to surface";
+            break;
+        }
+
+        __XFree(visinfo);
+
+        // Successfully initialized:
+        dev->fContext = context;
+        dev->fContextType = plGLDevice::kGLX;
+        return;
+    } while (0);
+
+    // Cleanup for failure case:
+    if (context) {
+        glXMakeCurrent(display, None, nullptr);
+        glXDestroyContext(display, context);
+    }
+
+    if (visinfo)
+        __XFree(visinfo);
+}
+
+#endif // USE_X11
+#pragma endregion GLX_Init
+
 #ifdef HS_DEBUGGING
 static void GLAPIENTRY plGLDebugLog(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar* message, const void* userParam)
 {
@@ -346,10 +417,17 @@ bool plGLDevice::InitDevice()
         InitCGLDevice(this);
 #endif
 
+#ifdef USE_X11
+    if (fContextType == kNone)
+        InitGLXDevice(this);
+#endif
+
     // If we still don't have a valid context type set by this point, we've
     // failed to initialize so we need to exit.
     if (fContextType == kNone)
         return false;
+
+    plGLVersionReal = epoxy_gl_version();
 
     plStatusLog::AddLineSF("pipeline.log", "Initialized with OpenGL {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
     plStatusLog::AddLineSF("pipeline.log", "Rendering assuming OpenGL {.2}", 0.1f * plGLVersion());
@@ -428,6 +506,12 @@ bool plGLDevice::EndRender()
 
     ReleaseDC(fWindow, fDevice);
     fDevice = nullptr;
+#endif
+
+#ifdef USE_X11
+    if (fContextType == kGLX) {
+        glXSwapBuffers(static_cast<Display*>(fDevice), (Window)fWindow);
+    }
 #endif
 
     return false;
