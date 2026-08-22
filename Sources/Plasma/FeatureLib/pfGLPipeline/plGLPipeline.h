@@ -118,12 +118,6 @@ protected:
     void ISetCullMode(bool flip=false);
 
     /**
-     * Only software skinned objects, dynamic decals, and particle systems
-     * currently use the dynamic vertex buffer.
-     */
-    bool IRefreshDynVertices(plGBufferGroup* group, plGLVertexBufferRef* vRef);
-
-    /**
      * Make sure the buffers underlying this span are ready to be rendered.
      * Meaning that the underlying GL buffers are in sync with the plasma
      * buffers.

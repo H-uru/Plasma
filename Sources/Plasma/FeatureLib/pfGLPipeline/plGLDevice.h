@@ -131,12 +131,14 @@ public:
 
     /* Device Ref Functions **************************************************/
     void SetupVertexBufferRef(plGBufferGroup* owner, uint32_t idx, VertexBufferRef* vRef);
-    void CheckStaticVertexBuffer(VertexBufferRef* vRef, plGBufferGroup* owner, uint32_t idx);
-    void FillStaticVertexBufferRef(VertexBufferRef* ref, plGBufferGroup* group, uint32_t idx);
-    void FillVolatileVertexBufferRef(VertexBufferRef* ref, plGBufferGroup* group, uint32_t idx);
+    void CheckStaticVertexBuffer(VertexBufferRef* vRef);
+    void FillStaticVertexBufferRef(VertexBufferRef* vRef);
+    void BufferVolatileVertexBufferRef(VertexBufferRef* vRef);
+    void FillVolatileVertexBufferRef(VertexBufferRef* vRef);
     void SetupIndexBufferRef(plGBufferGroup* owner, uint32_t idx, IndexBufferRef* iRef);
-    void CheckIndexBuffer(IndexBufferRef* iRef);
-    void FillIndexBufferRef(IndexBufferRef* iRef, plGBufferGroup* owner, uint32_t idx);
+    void CheckStaticIndexBuffer(IndexBufferRef* iRef);
+    void FillStaticIndexBufferRef(IndexBufferRef* iRef);
+    void FillVolatileIndexBufferRef(IndexBufferRef* iRef);
 
     void SetProjectionMatrix(const hsMatrix44& src);
     void SetWorldToCameraMatrix(const hsMatrix44& src);

@@ -651,9 +651,9 @@ void plGLDevice::SetupVertexBufferRef(plGBufferGroup* owner, uint32_t idx, Verte
     hsRefCnt_SafeUnRef(vRef);
 }
 
-void plGLDevice::CheckStaticVertexBuffer(VertexBufferRef* vRef, plGBufferGroup* owner, uint32_t idx)
+void plGLDevice::CheckStaticVertexBuffer(VertexBufferRef* vRef)
 {
-    hsAssert(!vRef->Volatile(), "Creating a managed vertex buffer for a volatile buffer ref");
+    hsAssert(!vRef->Volatile(), "Creating a static vertex buffer for a volatile buffer ref");
 
     if (!vRef->fRef) {
         if (plGLVersion() >= 45) {
@@ -669,11 +669,11 @@ void plGLDevice::CheckStaticVertexBuffer(VertexBufferRef* vRef, plGBufferGroup* 
         }
 
         // Fill in the vertex data.
-        FillStaticVertexBufferRef(vRef, owner, idx);
+        FillStaticVertexBufferRef(vRef);
 
         // This is currently a no op, but this would let the buffer know it can
         // unload the system memory copy, since we have a managed version now.
-        owner->PurgeVertBuffer(idx);
+        vRef->fOwner->PurgeVertBuffer(vRef->fIndex);
 
         if (plGLVersion() >= 45) {
 #if 0
@@ -709,39 +709,39 @@ void plGLDevice::CheckStaticVertexBuffer(VertexBufferRef* vRef, plGBufferGroup* 
     }
 }
 
-void plGLDevice::FillStaticVertexBufferRef(VertexBufferRef* ref, plGBufferGroup* group, uint32_t idx)
+void plGLDevice::FillStaticVertexBufferRef(VertexBufferRef* vRef)
 {
-    if (!ref->fRef)
+    if (!vRef->fRef)
         // We most likely already warned about this earlier, best to just quietly return now
         return;
 
-    const uint32_t vertSize = ref->fVertexSize;
-    const uint32_t vertStart = group->GetVertBufferStart(idx) * vertSize;
-    const uint32_t size = group->GetVertBufferEnd(idx) * vertSize - vertStart;
+    const uint32_t vertSize = vRef->fVertexSize;
+    const uint32_t vertStart = vRef->fOwner->GetVertBufferStart(vRef->fIndex) * vertSize;
+    const uint32_t size = vRef->fOwner->GetVertBufferEnd(vRef->fIndex) * vertSize - vertStart;
     if (!size)
         return;
 
 
-    if (ref->fData) {
+    if (vRef->fData) {
         if (plGLVersion() >= 45) {
-            glNamedBufferStorage(ref->fRef, size, ref->fData + vertStart, 0);
+            glNamedBufferStorage(vRef->fRef, size, vRef->fData + vertStart, 0);
         } else {
-            glBindBuffer(GL_ARRAY_BUFFER, ref->fRef);
-            glBufferData(GL_ARRAY_BUFFER, size, ref->fData + vertStart, GL_STATIC_DRAW);
+            glBindBuffer(GL_ARRAY_BUFFER, vRef->fRef);
+            glBufferData(GL_ARRAY_BUFFER, size, vRef->fData + vertStart, GL_STATIC_DRAW);
         }
     } else {
         hsAssert(0 == vertStart, "Offsets on non-interleaved data not supported");
-        hsAssert(group->GetVertBufferCount(idx) * vertSize == size, "Trailing dead space on non-interleaved data not supported");
+        hsAssert(vRef->fOwner->GetVertBufferCount(vRef->fIndex) * vertSize == size, "Trailing dead space on non-interleaved data not supported");
 
         uint8_t* buffer = new uint8_t[size];
         uint8_t* ptr = buffer;
-        const uint32_t vertSmallSize = group->GetVertexLiteStride() - sizeof(hsPoint3) * 2;
-        uint8_t* srcVPtr = group->GetVertBufferData(idx);
-        plGBufferColor* const srcCPtr = group->GetColorBufferData(idx);
+        const uint32_t vertSmallSize = vRef->fOwner->GetVertexLiteStride() - sizeof(hsPoint3) * 2;
+        uint8_t* srcVPtr = vRef->fOwner->GetVertBufferData(vRef->fIndex);
+        plGBufferColor* const srcCPtr = vRef->fOwner->GetColorBufferData(vRef->fIndex);
 
-        const int numCells = group->GetNumCells(idx);
+        const int numCells = vRef->fOwner->GetNumCells(vRef->fIndex);
         for (int i = 0; i < numCells; i++) {
-            plGBufferCell* cell = group->GetCell(idx, i);
+            plGBufferCell* cell = vRef->fOwner->GetCell(vRef->fIndex, i);
 
             if (cell->fColorStart == uint32_t(-1)) {
                 /// Interleaved, do straight copy
@@ -774,9 +774,9 @@ void plGLDevice::FillStaticVertexBufferRef(VertexBufferRef* ref, plGBufferGroup*
         }
 
         if (plGLVersion() >= 45) {
-            glNamedBufferStorage(ref->fRef, size, buffer, 0);
+            glNamedBufferStorage(vRef->fRef, size, buffer, 0);
         } else {
-            glBindBuffer(GL_ARRAY_BUFFER, ref->fRef);
+            glBindBuffer(GL_ARRAY_BUFFER, vRef->fRef);
             glBufferData(GL_ARRAY_BUFFER, size, buffer, GL_STATIC_DRAW);
         }
 
@@ -784,26 +784,26 @@ void plGLDevice::FillStaticVertexBufferRef(VertexBufferRef* ref, plGBufferGroup*
     }
 
     /// Unlock and clean up
-    ref->SetRebuiltSinceUsed(true);
-    ref->SetDirty(false);
+    vRef->SetRebuiltSinceUsed(true);
+    vRef->SetDirty(false);
 }
 
-void plGLDevice::FillVolatileVertexBufferRef(VertexBufferRef* ref, plGBufferGroup* group, uint32_t idx)
+void plGLDevice::BufferVolatileVertexBufferRef(VertexBufferRef* vRef)
 {
-    uint8_t* dst = ref->fData;
-    uint8_t* src = group->GetVertBufferData(idx);
+    uint8_t* dst = vRef->fData;
+    uint8_t* src = vRef->fOwner->GetVertBufferData(vRef->fIndex);
 
-    size_t uvChanSize = plGBufferGroup::CalcNumUVs(group->GetVertexFormat()) * sizeof(float) * 3;
-    uint8_t numWeights = (group->GetVertexFormat() & plGBufferGroup::kSkinWeightMask) >> 4;
+    size_t uvChanSize = plGBufferGroup::CalcNumUVs(vRef->fOwner->GetVertexFormat()) * sizeof(float) * 3;
+    uint8_t numWeights = (vRef->fOwner->GetVertexFormat() & plGBufferGroup::kSkinWeightMask) >> 4;
 
-    for (uint32_t i = 0; i < ref->fCount; ++i) {
+    for (uint32_t i = 0; i < vRef->fCount; ++i) {
         memcpy(dst, src, sizeof(hsPoint3)); // pre-pos
         dst += sizeof(hsPoint3);
         src += sizeof(hsPoint3);
 
         src += numWeights * sizeof(float); // weights
 
-        if (group->GetVertexFormat() & plGBufferGroup::kSkinIndices)
+        if (vRef->fOwner->GetVertexFormat() & plGBufferGroup::kSkinIndices)
             src += sizeof(uint32_t); // indices
 
         memcpy(dst, src, sizeof(hsVector3)); // pre-normal
@@ -819,6 +819,47 @@ void plGLDevice::FillVolatileVertexBufferRef(VertexBufferRef* ref, plGBufferGrou
         src += uvChanSize;
         dst += uvChanSize;
     }
+}
+
+void plGLDevice::FillVolatileVertexBufferRef(VertexBufferRef* vRef)
+{
+    ptrdiff_t size = (vRef->fOwner->GetVertBufferEnd(vRef->fIndex) - vRef->fOwner->GetVertBufferStart(vRef->fIndex)) * vRef->fVertexSize;
+    if (!size)
+        return; // No error, just nothing to do.
+
+    hsAssert(size > 0, "Bad start and end counts in a group");
+
+    uint8_t* vData;
+    if (vRef->fData)
+        vData = vRef->fData;
+    else
+        vData = vRef->fOwner->GetVertBufferData(vRef->fIndex) + vRef->fOwner->GetVertBufferStart(vRef->fIndex) * vRef->fVertexSize;
+
+    if (!vRef->fRef) {
+        if (plGLVersion() >= 45) {
+            glCreateVertexArrays(1, &vRef->fVAO);
+            glCreateBuffers(1, &vRef->fRef);
+            glNamedBufferStorage(vRef->fRef, size, vData, GL_DYNAMIC_STORAGE_BIT);
+        } else {
+            if (plGLVersion() >= 30) {
+                glGenVertexArrays(1, &vRef->fVAO);
+                glBindVertexArray(vRef->fVAO);
+            }
+
+            glGenBuffers(1, &vRef->fRef);
+            glBindBuffer(GL_ARRAY_BUFFER, vRef->fRef);
+            glBufferData(GL_ARRAY_BUFFER, size, vData, GL_DYNAMIC_DRAW);
+        }
+    } else {
+        if (plGLVersion() >= 45) {
+            glNamedBufferSubData(vRef->fRef, 0, size, vData);
+        } else {
+            glBindBuffer(GL_ARRAY_BUFFER, vRef->fRef);
+            glBufferSubData(GL_ARRAY_BUFFER, 0, size, vData);
+        }
+    }
+
+    vRef->SetDirty(false);
 }
 
 void plGLDevice::SetupIndexBufferRef(plGBufferGroup* owner, uint32_t idx, IndexBufferRef* iRef)
@@ -838,38 +879,73 @@ void plGLDevice::SetupIndexBufferRef(plGBufferGroup* owner, uint32_t idx, IndexB
     iRef->SetVolatile(owner->AreIdxVolatile());
 }
 
-void plGLDevice::CheckIndexBuffer(IndexBufferRef* iRef)
+void plGLDevice::CheckStaticIndexBuffer(IndexBufferRef* iRef)
 {
-    if (!iRef->fRef && iRef->fCount) {
-        iRef->SetVolatile(false);
+    hsAssert(!iRef->Volatile(), "Creating a static index buffer for a volatile buffer ref");
 
+    if (!iRef->fRef && iRef->fCount) {
         if (plGLVersion() >= 45) {
             glCreateBuffers(1, &iRef->fRef);
         } else {
             glGenBuffers(1, &iRef->fRef);
         }
 
-        iRef->SetDirty(true);
-        iRef->SetRebuiltSinceUsed(true);
+        FillStaticIndexBufferRef(iRef);
+
+        // This is currently a no op, but this would let the buffer know it can
+        // unload the system memory copy, since we have a managed version now.
+        iRef->fOwner->PurgeIndexBuffer(iRef->fIndex);
     }
 }
 
-void plGLDevice::FillIndexBufferRef(IndexBufferRef* iRef, plGBufferGroup* owner, uint32_t idx)
+void plGLDevice::FillStaticIndexBufferRef(IndexBufferRef* iRef)
 {
-    uint32_t startIdx = owner->GetIndexBufferStart(idx);
-    uint32_t size = (owner->GetIndexBufferEnd(idx) - startIdx) * sizeof(uint16_t);
+    uint32_t startIdx = iRef->fOwner->GetIndexBufferStart(iRef->fIndex);
+    uint32_t size = (iRef->fOwner->GetIndexBufferEnd(iRef->fIndex) - startIdx) * sizeof(uint16_t);
 
     if (!size)
         return;
 
     if (plGLVersion() >= 45) {
-        glNamedBufferStorage(iRef->fRef, size, owner->GetIndexBufferData(idx) + startIdx, 0);
+        glNamedBufferStorage(iRef->fRef, size, iRef->fOwner->GetIndexBufferData(iRef->fIndex) + startIdx, 0);
     } else {
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, iRef->fRef);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, owner->GetIndexBufferData(idx) + startIdx, GL_STATIC_DRAW);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, iRef->fOwner->GetIndexBufferData(iRef->fIndex) + startIdx, GL_STATIC_DRAW);
     }
 
     iRef->SetDirty(false);
+    iRef->SetRebuiltSinceUsed(true);
+}
+
+void plGLDevice::FillVolatileIndexBufferRef(IndexBufferRef* iRef)
+{
+    uint32_t startIdx = iRef->fOwner->GetIndexBufferStart(iRef->fIndex);
+    uint32_t size = (iRef->fOwner->GetIndexBufferEnd(iRef->fIndex) - startIdx) * sizeof(uint16_t);
+
+    if (!size)
+        return;
+
+    uint16_t* iData = iRef->fOwner->GetIndexBufferData(iRef->fIndex) + startIdx;
+    if (!iRef->fRef) {
+        if (plGLVersion() >= 45) {
+            glCreateBuffers(1, &iRef->fRef);
+            glNamedBufferStorage(iRef->fRef, size, iData, GL_DYNAMIC_STORAGE_BIT);
+        } else {
+            glGenBuffers(1, &iRef->fRef);
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, iRef->fRef);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, iData, GL_DYNAMIC_DRAW);
+        }
+    } else {
+        if (plGLVersion() >= 45) {
+            glNamedBufferSubData(iRef->fRef, 0, size, iData);
+        } else {
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, iRef->fRef);
+            glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, size, iData);
+        }
+    }
+
+    iRef->SetDirty(false);
+    iRef->SetRebuiltSinceUsed(true);
 }
 
 void plGLDevice::SetProjectionMatrix(const hsMatrix44& src)
