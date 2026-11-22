@@ -51,6 +51,7 @@ using namespace metal;
 // Including header shared between this Metal shader code and Swift/C code executing Metal API commands
 #include "ShaderVertex.h"
 #include "ShaderTypes.h"
+#include "MetalArgumentBuffers.h"
 #include "MetalShaderCommon.h"
 
 enum plUVWSrcModifiers: uint32_t
@@ -216,7 +217,7 @@ vertex ColorInOut pipelineVertexShader(Vertex in [[stage_in]],
                                        Lighting lighting [[ function_constant(perVertexLighting) ]],
                                        constant plMaterialLightingDescriptor & materialLighting   [[ buffer(VertexShaderArgumentMaterialLighting), function_constant(perVertexLighting) ]],
                                        constant float4x4 & blendMatrix1     [[ buffer(VertexShaderArgumentBlendMatrix1), function_constant(temp_hasOnlyWeight1) ]],
-                                       device ShaderBumpMapType *bumpInfo [[ buffer(BumpState), function_constant(bumpMap) ]])
+                                       ShaderBumpMapType bumpInfo)
 {
     ColorInOut out;
     // FVF ARGB color is in little endian order, so we need to swizzle it into RGBA
@@ -252,11 +253,12 @@ vertex ColorInOut pipelineVertexShader(Vertex in [[stage_in]],
     }
 
     
-    for (int bumpMap=0; bumpMap<numBumpMaps; bumpMap++) {
-        const float4 T = float4((&in.texCoord1)[bumpInfo[bumpMap].dTangentIndex[0]], 0.f);
-        const float4 B = float4((&in.texCoord1)[bumpInfo[bumpMap].dTangentIndex[1]], 0.f);
-        (&out.T)[bumpMap] = normalize(uniforms.localToWorldMatrix * T). xyz;
-        (&out.B)[bumpMap] = normalize(uniforms.localToWorldMatrix * B).xyz;
+    for (int index=0; index<numBumpMaps; index++) {
+        device auto& bumpMap = bumpInfo.bumpAt(index);
+        const float4 T = float4((&in.texCoord1)[bumpMap.dTangentIndex[0]], 0.f);
+        const float4 B = float4((&in.texCoord1)[bumpMap.dTangentIndex[1]], 0.f);
+        (&out.T)[index] = normalize(uniforms.localToWorldMatrix * T). xyz;
+        (&out.B)[index] = normalize(uniforms.localToWorldMatrix * B).xyz;
     }
     
     out.position = vCamPosition * uniforms.projectionMatrix;
@@ -405,7 +407,7 @@ fragment half4 pipelineFragmentShader(ColorInOut in [[stage_in]],
                                       const FragmentShaderArguments fragmentShaderArgs,
                                       Lighting lighting [[ function_constant(perPixelLighting) ]],
                                       constant plMaterialLightingDescriptor & materialLighting   [[ buffer(FragmentShaderArgumentMaterialLighting), function_constant(perPixelLighting) ]],
-                                      device ShaderBumpMapType *bumpInfo [[ buffer(BumpState), function_constant(bumpMap) ]])
+                                      ShaderBumpMapType bumpInfo)
 {
     half4 lightingContributionColor = half4(0.h);
     
@@ -435,7 +437,7 @@ fragment half4 pipelineFragmentShader(ColorInOut in [[stage_in]],
     if (bumpMap) {
         float3 normal = 0.f;
         for (int bumpIndex=0; bumpIndex<numBumpMaps; bumpIndex++) {
-            device ShaderBumpMapType& bump = bumpInfo[bumpIndex];
+            device auto& bump = bumpInfo.bumpAt(bumpIndex);
             float3 sampleCoord = in.texCoord1;
             half3 bumpNormal = bump.bumpTexture.sample(bump.bumpTextureSampler, sampleCoord.xy).rgb;
             
