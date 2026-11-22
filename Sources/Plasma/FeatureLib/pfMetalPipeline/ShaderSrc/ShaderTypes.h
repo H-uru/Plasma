@@ -121,7 +121,7 @@ enum plMetalShaderArgument
     FragmentShaderArgumentShadowCastAlphaSrc = 8,
     /// Material properties for vertex lighting
     FragmentShaderArgumentMaterialLighting = 10,
-    FragmentShaderLayers = 11,
+    FragmentShaderLayers = 15,
 };
 
 enum plMetalVertexAttribute
@@ -283,13 +283,22 @@ struct plShadowState
 static_assert(std::is_trivial_v<plShadowState>, "plShadowState must be a trivial type!");
 #endif
 
+// Buffer layout for Metal 2 bump mapping encoding
 typedef enum plMetalBumpMappingBufferLayout
 {
-    dTangentIndexID,
-    textureID,
-    samplerID,
-    dScaleID
+    bumpMapDTangentIndexID,
+    bumpMapTextureID,
+    bumpMapSamplerID,
+    bumpMapDScaleID
 } plMetalBumpMappingBufferLayout;
+
+// Buffer layout for Metal 2 layer encoding
+typedef enum plMetalLayerBufferLayout
+{
+    layerTextureIndexID,
+    layerTexture3DIndexID = 8,
+    layerTextureSamplerID = 16
+} plMetalLayerBufferLayout;
 
 struct plMetalBumpmap
 {

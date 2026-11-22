@@ -43,6 +43,8 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include <metal_stdlib>
 #include <simd/simd.h>
 
+#include "ShaderTypes.h"
+
 #define GMAT_STATE_ENUM_START(name)       enum name {
 #define GMAT_STATE_ENUM_VALUE(name, val)    name = val,
 #define GMAT_STATE_ENUM_END(name)         };
@@ -52,44 +54,6 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #undef GMAT_STATE_ENUM_START
 #undef GMAT_STATE_ENUM_VALUE
 #undef GMAT_STATE_ENUM_END
-
-#include "ShaderTypes.h"
-
-using namespace metal;
-
-struct plTier1Bumpmap
-{
-    char2 dTangentIndex [[ id(dTangentIndexID) ]];
-    texture2d<half> bumpTexture [[ id(textureID) ]];
-    sampler bumpTextureSampler  [[ id(samplerID) ]];
-    float scale [[ id(dScaleID) ]];
-};
-    
-struct plTier1Layer
-{
-    texture2d<half> texture [[ id(0) ]];
-    texture3d<half> texture3D [[ id(1) ]];
-    sampler         sampler [[ id(2) ]];
-};
-    
-#if __METAL_VERSION__ >= 300
-typedef plMetalBumpmap ShaderBumpMapType;
-#else
-typedef plTier1Bumpmap ShaderBumpMapType;
-#endif
-    
-#if __METAL_VERSION__ >= 300
-typedef plMetalLayer ShaderLayerType;
-#else
-typedef plTier1Layer ShaderLayerType;
-#endif
-
-struct FragmentShaderArguments
-{
-    device ShaderLayerType *layers [[ buffer(FragmentShaderLayers) ]];
-    const constant plMetalFragmentShaderArgumentBuffer*     bufferedUniforms   [[ buffer(FragmentShaderArgumentUniforms)   ]];
-    half4 sampleLayer(const size_t index, const half4 vertexColor, const uint8_t passType, float3 sampleCoord) const;
-};
 
 #define MAX_BLEND_PASSES 8
 

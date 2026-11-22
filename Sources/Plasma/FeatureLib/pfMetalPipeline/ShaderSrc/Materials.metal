@@ -40,6 +40,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 
 *==LICENSE==*/
 
+#include "MetalArgumentBuffers.h"
 #include "MetalShaderCommon.h"
 
 half4 FragmentShaderArguments::sampleLayer(const size_t index, const half4 vertexColor, const uint8_t passType, float3 sampleCoord) const
@@ -50,8 +51,18 @@ half4 FragmentShaderArguments::sampleLayer(const size_t index, const half4 verte
         if (miscFlags[index] & kMiscPerspProjection) {
             sampleCoord.xy /= sampleCoord.z;
         }
-        
-        device ShaderLayerType &layer = layers[index];
+
+#if SHADER_TIER == 1
+        // do the actual sample
+        if (passType == PassTypeTexture) {
+            return pass.buffer->textures[index].sample(pass.buffer->samplers[index], sampleCoord.xy);
+        } else if (passType == PassTypeCubicTexture) {
+            return pass.buffer->textures3D[index].sample(pass.buffer->samplers[index], sampleCoord.xyz);
+        } else {
+            return half4(0.h);
+        }
+#else
+        device ShaderLayerType &layer = pass.layerAt(index);
         // do the actual sample
         if (passType == PassTypeTexture) {
             return layer.texture.sample(layer.sampler, sampleCoord.xy);
@@ -60,5 +71,6 @@ half4 FragmentShaderArguments::sampleLayer(const size_t index, const half4 verte
         } else {
             return half4(0.h);
         }
+#endif
     }
 }

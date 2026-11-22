@@ -312,8 +312,14 @@ void plMetalMaterialShaderRef::ILoopOverLayers()
         IEncodeBumpmapLayers(bumps, fNumPasses);
         if (!bumps.empty()) {
             passDescription.fUsePerPixelLighting = true;
+            size_t numBumpMaps = bumps.size();
+            if (fDevice->argumentBuffersSupport() == MTL::ArgumentBuffersTier1)
+            {
+                // Tier 1 buffers only support a max of one bump per pass
+                numBumpMaps = std::min(numBumpMaps, size_t(1));
+            }
             // Shader only supports 8 bump maps, cap the number we build the shader for
-            passDescription.fNumBumpMaps = std::min(bumps.size(), size_t(8));
+            passDescription.fNumBumpMaps = std::min(numBumpMaps, size_t(8));
         } else {
             fBumps.emplace_back(nullptr);
         }

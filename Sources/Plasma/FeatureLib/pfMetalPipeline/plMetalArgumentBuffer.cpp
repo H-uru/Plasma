@@ -53,19 +53,19 @@ NS::Array* plMetalBumpArgumentBuffer::GetArgumentDescriptors() const
 {
     MTL::ArgumentDescriptor* descriptors[4];
     descriptors[0] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[0]->setIndex(dTangentIndexID);
+    descriptors[0]->setIndex(bumpMapDTangentIndexID);
     descriptors[0]->setDataType(MTL::DataTypeChar2);
 
     descriptors[1] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[1]->setIndex(textureID);
+    descriptors[1]->setIndex(bumpMapTextureID);
     descriptors[1]->setDataType(MTL::DataTypeTexture);
 
     descriptors[2] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[2]->setIndex(samplerID);
+    descriptors[2]->setIndex(bumpMapSamplerID);
     descriptors[2]->setDataType(MTL::DataTypeSampler);
 
     descriptors[3] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[3]->setIndex(dScaleID);
+    descriptors[3]->setIndex(bumpMapDScaleID);
     descriptors[3]->setDataType(MTL::DataTypeFloat);
 
     NS::Array* array = NS::Array::array((const NS::Object* const*)descriptors, 4);
@@ -84,16 +84,17 @@ void plMetalBumpArgumentBuffer::Set(const std::vector<plMetalBumpMapping>& bumps
         return;
     }
     ConfigureBuffer();
+    
     if (fTier == plMetalArgumentBufferTier::Tier1) {
         // Tier 1, because Tier 1 doesn't guarantee memory layout, go through the encoder
         for (size_t i = 0; i < bumps.size(); ++i) {
             auto& bump = bumps[i];
             fEncoder->setArgumentBuffer(GetBuffer(), 0, i);
-            fEncoder->setTexture(bump.fTexture, textureID);
-            fEncoder->setSamplerState(bump.fSampler, samplerID);
-            uint8_t* cotangentUBuffer = static_cast<uint8_t*>(fEncoder->constantData(dTangentIndexID));
+            fEncoder->setTexture(bump.fTexture, bumpMapTextureID);
+            fEncoder->setSamplerState(bump.fSampler, bumpMapSamplerID);
+            uint8_t* cotangentUBuffer = static_cast<uint8_t*>(fEncoder->constantData(bumpMapDTangentIndexID));
             memcpy(cotangentUBuffer, &bump.fDTangentUIndex, sizeof(uint8_t) * 2);
-            float* scaleBuffer = static_cast<float*>(fEncoder->constantData(dScaleID));
+            float* scaleBuffer = static_cast<float*>(fEncoder->constantData(bumpMapDScaleID));
             memcpy(scaleBuffer, &bump.fScale, sizeof(float));
 
             fBumps[i] = bump;
@@ -155,18 +156,25 @@ bool plMetalBumpArgumentBuffer::CheckBuffer(const std::vector<plMetalBumpMapping
 
 NS::Array* plMetalLayerListArgumentBuffer::GetArgumentDescriptors() const
 {
+    // Tier 1 encodes into arrays in a single buffer
+    // Tier 2 encodes an array of buffers
+    bool isTier1 = fTier == plMetalArgumentBufferTier::Tier1;
+
     MTL::ArgumentDescriptor* descriptors[3];
     descriptors[0] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[0]->setIndex(0);
+    descriptors[0]->setIndex(layerTextureIndexID);
     descriptors[0]->setDataType(MTL::DataTypeTexture);
+    descriptors[0]->setArrayLength(isTier1? 8 : 1);
 
     descriptors[1] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[1]->setIndex(1);
+    descriptors[1]->setIndex(layerTexture3DIndexID);
     descriptors[1]->setDataType(MTL::DataTypeTexture);
+    descriptors[1]->setArrayLength(isTier1? 8 : 1);
 
     descriptors[2] = MTL::ArgumentDescriptor::argumentDescriptor();
-    descriptors[2]->setIndex(2);
+    descriptors[2]->setIndex(layerTextureSamplerID);
     descriptors[2]->setDataType(MTL::DataTypeSampler);
+    descriptors[2]->setArrayLength(isTier1? 8 : 1);
 
     NS::Array* array = NS::Array::array((const NS::Object* const*)descriptors, 3);
     return array;
@@ -204,35 +212,46 @@ void plMetalLayerListArgumentBuffer::Set(const plLayerInterface* layer, const si
         }
     }
 
+#ifdef METAL_3_SDK
+    bool allowDirectEncode = fTier == plMetalArgumentBufferTier::Tier2;
+#else
+    bool allowDirectEncode = false;
+#endif
+
     // Older tier 1 devices don't have aligned structs and pointer sizes with the CPU
     // so an encoder has to be used as a go between.
     // Tier 2 devices are aligned with the CPU so we can send structs and pointers
     // directly without an encoder.
-    if (fTier == plMetalArgumentBufferTier::Tier1) {
+    if (!allowDirectEncode) {
+        // Tier 2 buffers encodes an array of layer buffers
+        // Tier 1 buffers encodes a single buffer that contains arrays
+        size_t bufferArrayIndex = fTier == plMetalArgumentBufferTier::Tier1 ? 0 : layerIndex;
+        size_t bindingArrayIndex = fTier == plMetalArgumentBufferTier::Tier1 ? layerIndex : 0;
+
         auto& layerRecord = fLayers[layerIndex];
         plBitmap* texture = layer->GetTexture();
-        fEncoder->setArgumentBuffer(GetBuffer(), 0, layerIndex);
+        fEncoder->setArgumentBuffer(GetBuffer(), 0, bufferArrayIndex);
         plMetalTextureRef* deviceTexture = texture ? (plMetalTextureRef*)texture->GetDeviceRef() : nullptr;
         if (!deviceTexture) {
             layerRecord.texture = nullptr;
             layerRecord.texture3D = nullptr;
-            fEncoder->setTexture(nullptr, 1);
-            fEncoder->setTexture(nullptr, 0);
+            fEncoder->setTexture(nullptr, layerTexture3DIndexID + bindingArrayIndex);
+            fEncoder->setTexture(nullptr, layerTextureIndexID + bindingArrayIndex);
         } else if (plCubicEnvironmap::ConvertNoRef(texture) != nullptr || plCubicRenderTarget::ConvertNoRef(texture) != nullptr) {
             layerRecord.texture3D = deviceTexture->fTexture;
             layerRecord.texture = nullptr;
-            fEncoder->setTexture(deviceTexture->fTexture, 1);
+            fEncoder->setTexture(deviceTexture->fTexture, layerTexture3DIndexID + bindingArrayIndex);
         } else if (plMipmap::ConvertNoRef(texture) != nullptr || plRenderTarget::ConvertNoRef(texture) != nullptr) {
             layerRecord.texture = deviceTexture->fTexture;
             layerRecord.texture3D = nullptr;
-            fEncoder->setTexture(deviceTexture->fTexture, 0);
+            fEncoder->setTexture(deviceTexture->fTexture, layerTextureIndexID + bindingArrayIndex);
         }
         if (deviceTexture)
             layerRecord.textureGeneration = deviceTexture->fGeneration;
 
         MTL::SamplerState* samplerState = fDevice->SampleStateForClampFlags(hsGMatState::hsGMatClampFlags(layer->GetClampFlags()));
         fLayers[layerIndex].sampler = samplerState;
-        fEncoder->setSamplerState(samplerState, 2);
+        fEncoder->setSamplerState(samplerState, layerTextureSamplerID + bindingArrayIndex);
     }
 #ifdef METAL_3_SDK
     else {
@@ -312,6 +331,13 @@ void plMetalLayerListArgumentBuffer::Bind(MTL::RenderCommandEncoder* encoder)
         if (layer.texture3D != nullptr)
             encoder->useResource(layer.texture3D, MTL::ResourceUsageRead, MTL::RenderStageFragment);
     }
-    encoder->setFragmentBuffer(GetBuffer(), 0, FragmentShaderLayers);
+
+    if (fTier == plMetalArgumentBufferTier::Tier2) {
+        encoder->setFragmentBuffer(GetBuffer(), 0, FragmentShaderLayers);
+    } else {
+        for (int i=0; i<fNumElements; i++) {
+            encoder->setFragmentBuffer(GetBuffer(), fLayerSize*i, FragmentShaderLayers+i);
+        }
+    }
     fBoundBufferIndex = fCurrentBufferIndex;
 }
