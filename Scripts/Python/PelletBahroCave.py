@@ -290,17 +290,13 @@ class PelletBahroCave(ptResponder):
                 newVal = chronSolutions[n]
                 ageSDL[sdlSolutionNames[n]] = (newVal,)
                 sdlSolutions[n] = newVal
-            n += 1
         PtDebugPrint("SDL solutions list now = ",sdlSolutions)
 
 
     def PlaySymbols(self,state):
-        n = 0
-        while n < len(sdlSolutions):
-            symstate = symbolStates[sdlSolutions[n]]
+        for n, sdl in enumerate(sdlSolutions):
+            symstate = symbolStates[sdl]
             if state:
                 respListSymbolsOn[n].run(self.key,state=symstate)
             else:
                 respListSymbolsOff[n].run(self.key,state=symstate)
-            n += 1
-
