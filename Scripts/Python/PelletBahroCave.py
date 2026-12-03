@@ -139,6 +139,18 @@ class PelletBahroCave(ptResponder):
             lowerCave = 1
             avatar = PtGetLocalAvatar()
             avatar.avatar.registerForBehaviorNotify(self.key)
+            if PtIsSinglePlayerMode():
+                PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We are in single player mode.")
+                # We are in SP mode so check if we have a pellet recipe set from our last upper cave visit.
+                pelletSDL = ageSDL[SDLGotPellet.value][0]
+                if pelletSDL:
+                    PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We visited the upper cave with a pellet before. Run responder and reset SDL.")
+                    # Set our global var and re-run the responder.
+                    global gotPellet
+                    gotPellet = pelletSDL
+                    RespFadeInPellet.run(self.key)
+                    # Reset the SDL var so this doesn't keep re-occuring on subsequent link-ins.
+                    pelletSDL = ageSDL[SDLGotPellet.value] = (0,)
         else:
             lowerCave = 0
             vault = ptVault()
