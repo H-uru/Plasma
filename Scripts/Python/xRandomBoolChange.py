@@ -128,7 +128,7 @@ class xRandomBoolChange(ptModifier):
         # check if the object is enabled
         if enabled:
             if chance == 255:
-                visValue = 1 if boolEnable else 0
+                visValue = 1 if boolEnable.value else 0
                 PtDebugPrint(f"Chance of 255!  Setting variable to {visValue} as it should always be the opposite of the disabled state")
                 ageSDL[strVarName.value] = (visValue,)
             elif not nearby:
