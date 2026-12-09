@@ -42,6 +42,7 @@
 from Plasma import *
 from PlasmaTypes import *
 from PlasmaVaultConstants import *
+from xPsnlVaultSDL import *
 
 xFolderIDToFolderName = {
     PtVaultStandardNodes.kUserDefinedNode:          PtGetLocalizedString("Global.FolderNames.UserDefined"),
@@ -137,7 +138,7 @@ def LocalizeAgeName(displayName):
                 localizedName = "D'ni-Rudenna"
             else:
                 localizedName = "???"
-        except:
+        except AttributeError:
             # default to unknown if we can't access the SDL for some reason
             localizedName = "???"
     elif localizedName == "Ae'gura":
