@@ -52,7 +52,7 @@ class plLog
 public:
     virtual ~plLog() { }
 
-    virtual void AddLine(const ST::string& line) = 0;
+    virtual void AddLine(ST::string line) = 0;
 };
 
 

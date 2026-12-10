@@ -99,7 +99,7 @@ class plStatusLog : public plLog
         void    IUnlink();
         void    ILink( plStatusLog **back );
 
-        void    IAddLine(const ST::string& line, uint32_t color);
+        void    IAddLine(ST::string line, uint32_t color);
         void    IPrintLineToFile(const ST::string& line);
         void    IParseFileName(plFileName &fileNoExt, ST::string &ext) const;
         static plStatusLog* IFindLog(std::string_view filename);
@@ -161,8 +161,8 @@ class plStatusLog : public plLog
 
         void AddLine(uint32_t color, const char* line) { AddLine(color, ST::string(line)); }
         void AddLine(const char* line) { AddLine(kWhite, ST::string(line)); }
-        void AddLine(uint32_t color, const ST::string& line);
-        void AddLine(const ST::string& line) override { AddLine(kWhite, line); }
+        void AddLine(uint32_t color, ST::string line);
+        void AddLine(ST::string line) override { AddLine(kWhite, std::move(line)); }
 
         template<typename... _Args>
         void AddLineF(const char* format, _Args&&... args)
@@ -190,17 +190,17 @@ class plStatusLog : public plLog
             }
         }
 
-        static void AddLineS(std::string_view filename, const ST::string& line)
+        static void AddLineS(std::string_view filename, ST::string line)
         {
             if (plStatusLog* log = IFindLog(filename)) {
-                log->AddLine(line);
+                log->AddLine(std::move(line));
             }
         }
 
-        static void AddLineS(std::string_view filename, uint32_t color, const ST::string& line)
+        static void AddLineS(std::string_view filename, uint32_t color, ST::string line)
         {
             if (plStatusLog* log = IFindLog(filename)) {
-                log->AddLine(color, line);
+                log->AddLine(color, std::move(line));
             }
         }
 

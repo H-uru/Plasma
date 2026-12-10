@@ -419,17 +419,18 @@ void    plStatusLog::ILink( plStatusLog **back )
 //// IAddLine ////////////////////////////////////////////////////////////////
 //  Actually add a stinking line.
 
-void plStatusLog::IAddLine(const ST::string& line, uint32_t color)
+void plStatusLog::IAddLine(ST::string line, uint32_t color)
 {
     int     i;
 
     if(fLoggingOff && !fForceLog)
         return;
 
-    /// Scroll pointers up
     hsFILELock fileLock(fFileHandle);
     hsLockGuard(fileLock);
+    IPrintLineToFile(line);
 
+    /// Scroll pointers up
     if (fMaxNumLines > 0)
     {
         for( i = 0; i < fMaxNumLines - 1; i++ )
@@ -439,16 +440,14 @@ void plStatusLog::IAddLine(const ST::string& line, uint32_t color)
         }
 
         /// Add new
-        fLines[i] = line;
+        fLines[i] = std::move(line);
         fColors[i] = color;
     }
-
-    IPrintLineToFile(line);
 }
 
 //// AddLine /////////////////////////////////////////////////////////////////
 
-void plStatusLog::AddLine(uint32_t color, const ST::string& line)
+void plStatusLog::AddLine(uint32_t color, ST::string line)
 {
     if(fLoggingOff && !fForceLog)
         return;
@@ -468,7 +467,7 @@ void plStatusLog::AddLine(uint32_t color, const ST::string& line)
     if (startPos < line.size()) {
         // This is a single log line, so just move it into the log storage.
         if (startPos == 0)
-            IAddLine(line, color);
+            IAddLine(std::move(line), color);
         else
             IAddLine(line.substr(startPos), color);
     }
