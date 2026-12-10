@@ -61,6 +61,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plLoggable.h"
 
 #include <string_theory/format>
+#include <string_view>
 
 class plPipeline;
 
@@ -101,13 +102,13 @@ class plStatusLog : public plLog
         void    IAddLine(const ST::string& line, uint32_t color);
         void    IPrintLineToFile(const ST::string& line);
         void    IParseFileName(plFileName &fileNoExt, ST::string &ext) const;
-        static plStatusLog* IFindLog(const plFileName& filename);
+        static plStatusLog* IFindLog(std::string_view filename);
 
         void    IInit();
         void    IFini();
         void    IReOpen();
 
-        plStatusLog( uint8_t numDisplayLines, const plFileName &filename, uint32_t flags );
+        plStatusLog( uint8_t numDisplayLines, plFileName filename, uint32_t flags );
 
     public:
 
@@ -175,28 +176,28 @@ class plStatusLog : public plLog
             AddLine(color, ST::format(format, std::forward<_Args>(args)...));
         }
 
-        static void AddLineS(const plFileName& filename, const char* line)
+        static void AddLineS(std::string_view filename, const char* line)
         {
             if (plStatusLog* log = IFindLog(filename)) {
                 log->AddLine(line);
             }
         }
 
-        static void AddLineS(const plFileName& filename, uint32_t color, const char* line)
+        static void AddLineS(std::string_view filename, uint32_t color, const char* line)
         {
             if (plStatusLog* log = IFindLog(filename)) {
                 log->AddLine(color, line);
             }
         }
 
-        static void AddLineS(const plFileName& filename, const ST::string& line)
+        static void AddLineS(std::string_view filename, const ST::string& line)
         {
             if (plStatusLog* log = IFindLog(filename)) {
                 log->AddLine(line);
             }
         }
 
-        static void AddLineS(const plFileName& filename, uint32_t color, const ST::string& line)
+        static void AddLineS(std::string_view filename, uint32_t color, const ST::string& line)
         {
             if (plStatusLog* log = IFindLog(filename)) {
                 log->AddLine(color, line);
@@ -204,7 +205,7 @@ class plStatusLog : public plLog
         }
 
         template<typename... _Args>
-        static void AddLineSF(const plFileName& filename, const char* format, _Args&&... args)
+        static void AddLineSF(std::string_view filename, const char* format, _Args&&... args)
         {
             if (plStatusLog* log = IFindLog(filename)) {
                 log->AddLineF(format, std::forward<_Args>(args)...);
@@ -212,7 +213,7 @@ class plStatusLog : public plLog
         }
 
         template<typename... _Args>
-        static void AddLineSF(const plFileName& filename, uint32_t color, const char* format, _Args&&... args)
+        static void AddLineSF(std::string_view filename, uint32_t color, const char* format, _Args&&... args)
         {
             if (plStatusLog* log = IFindLog(filename)) {
                 log->AddLineF(color, format, std::forward<_Args>(args)...);
@@ -265,12 +266,12 @@ class plStatusLogMgr
 
         void        Draw();
 
-        plStatusLog *CreateStatusLog( uint8_t numDisplayLines, const plFileName &filename, uint32_t flags = plStatusLog::kFilledBackground );
+        plStatusLog *CreateStatusLog( uint8_t numDisplayLines, plFileName filename, uint32_t flags = plStatusLog::kFilledBackground );
         void        ToggleStatusLog( plStatusLog *logToDisplay );
         void        NextStatusLog();
         void        PrevStatusLog();
-        void        SetCurrStatusLog( const plFileName &logName );
-        plStatusLog *FindLog( const plFileName &filename, bool createIfNotFound = true );
+        void        SetCurrStatusLog( const plFileName& logName );
+        plStatusLog *FindLog( std::string_view filename, bool createIfNotFound = true );
 
         void        SetDrawer( plStatusLogDrawerStub *drawer ) { fDrawer = drawer; }
 

@@ -67,6 +67,9 @@ public:
     /** Construct a filename from the UTF-8 character data in \a cstr. */
     plFileName(const char *cstr) : fName(cstr) { }
 
+    /** Construct a filename from the UTF-8 character data in \a cstr with length \a len. */
+    plFileName(const char* cstr, size_t len) : fName(cstr, len) { }
+
     /** Construct a filename from the ST::string argument \a copy. */
     plFileName(const ST::string &copy) : fName(copy) { }
 
