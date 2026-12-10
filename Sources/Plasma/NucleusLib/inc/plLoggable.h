@@ -166,19 +166,19 @@ public:
     }
 
     template <typename... _Args>
-    void ErrorMsg(const char* fmt, _Args... args) const
+    void ErrorMsg(const char* fmt, _Args&&... args) const
     {
         ErrorMsg(ST::format(fmt, std::forward<_Args>(args)...));
     }
 
     template <typename... _Args>
-    void DebugMsg(const char* fmt, _Args... args) const
+    void DebugMsg(const char* fmt, _Args&&... args) const
     {
         DebugMsg(ST::format(fmt, std::forward<_Args>(args)...));
     }
 
     template <typename... _Args>
-    void WarningMsg(const char* fmt, _Args... args) const
+    void WarningMsg(const char* fmt, _Args&&... args) const
     {
         WarningMsg(ST::format(fmt, std::forward<_Args>(args)...));
     }
