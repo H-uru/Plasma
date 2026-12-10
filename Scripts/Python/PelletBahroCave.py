@@ -87,8 +87,10 @@ sdlSolutions = []
 chronSolutions = []
 SymbolsOnSecs = 0.0
 
-#contants
+#constants
 sdlSolutionNames = ["plltImagerSolutionN","plltImagerSolutionE","plltImagerSolutionS","plltImagerSolutionW"]
+kLastThrowChronicle = "LastPelletBahroCaveThrow"
+kSinglePlayerThrowTimeCap = 870
 
 
 class PelletBahroCave(ptResponder):
@@ -143,12 +145,19 @@ class PelletBahroCave(ptResponder):
                 PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We are in single player mode.")
                 # We are in SP mode so check if we have a pellet recipe set from our last upper cave visit.
                 pelletSDL = ageSDL[SDLGotPellet.value][0]
-                if pelletSDL:
-                    PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We visited the upper cave with a pellet before. Run responder and reset SDL.")
-                    # Set our global var and re-run the responder.
-                    global gotPellet
-                    gotPellet = pelletSDL
-                    RespFadeInPellet.run(self.key)
+                # Also check if we have a time for our last throw
+                lastThrowEntry = ptVault().findChronicleEntry(kLastThrowChronicle)
+                if pelletSDL and lastThrowEntry:
+                    PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We visited the upper cave with a pellet before.")
+                    timeSinceThrow = PtGetDniTime() - int(lastThrowEntry.getValue())
+                    PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): We dropped the pellet {timeSinceThrow}s ago.")
+                    if timeSinceThrow <= kSinglePlayerThrowTimeCap:
+                        PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): Which is within {kSinglePlayerThrowTimeCap}s. Run responder.")
+                        global gotPellet
+                        gotPellet = pelletSDL
+                        RespFadeInPellet.run(self.key)
+                    else:
+                        PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): Missed the {kSinglePlayerThrowTimeCap}s window, sorry.")
                     # Reset the SDL var so this doesn't keep re-occuring on subsequent link-ins.
                     pelletSDL = ageSDL[SDLGotPellet.value] = (0,)
         else:
@@ -163,6 +172,7 @@ class PelletBahroCave(ptResponder):
                     entry.save()
                     avatar = PtGetLocalAvatar()
                     avatar.avatar.registerForBehaviorNotify(self.key)
+                    vault.addChronicleEntry(kLastThrowChronicle, 0, str(PtGetDniTime()))
                 else:
                     return
             else:
