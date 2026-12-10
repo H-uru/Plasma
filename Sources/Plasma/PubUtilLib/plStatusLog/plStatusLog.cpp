@@ -193,9 +193,9 @@ void    plStatusLogMgr::PrevStatusLog()
 
 //// FindLog ////////////////////////////////////////////////////////////////
 
-plStatusLog *plStatusLogMgr::FindLog( std::string_view filename, bool createIfNotFound )
+plStatusLog *plStatusLogMgr::FindLog(std::string_view filename, bool createIfNotFound)
 {
-    plStatusLog *log = fDisplays;
+    plStatusLog* log = fDisplays;
 
     while (log != nullptr) {
         const ST::string& currFileName = log->GetFileName().AsString();
@@ -260,7 +260,7 @@ bool plStatusLogMgr::DumpLogs( const plFileName &newFolderName )
 
 uint32_t plStatusLog::fLoggingOff = false;
 
-plStatusLog::plStatusLog( uint8_t numDisplayLines, plFileName filename, uint32_t flags )
+plStatusLog::plStatusLog(uint8_t numDisplayLines, plFileName filename, uint32_t flags)
     : fFileHandle(), fSize(), fForceLog(), fMaxNumLines(numDisplayLines),
       fFilename(std::move(filename)), fDisplayPointer()
 {
