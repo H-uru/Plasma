@@ -465,9 +465,12 @@ void plStatusLog::AddLine(uint32_t color, const ST::string& line)
     }
 
     /// We might have some left over
-    if (startPos < line.size())
-    {
-        IAddLine(line.substr(startPos), color);
+    if (startPos < line.size()) {
+        // This is a single log line, so just move it into the log storage.
+        if (startPos == 0)
+            IAddLine(line, color);
+        else
+            IAddLine(line.substr(startPos), color);
     }
 }
 
