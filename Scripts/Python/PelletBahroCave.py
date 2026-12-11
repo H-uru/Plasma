@@ -146,10 +146,10 @@ class PelletBahroCave(ptResponder):
                 # We are in SP mode so check if we have a pellet recipe set from our last upper cave visit.
                 pelletSDL = ageSDL[SDLGotPellet.value][0]
                 # Also check if we have a time for our last throw
-                lastThrowEntry = ptVault().findChronicleEntry(kLastThrowChronicle)
+                lastThrowEntry = ptAgeVault().findChronicleEntry(kLastThrowChronicle)
                 if pelletSDL and lastThrowEntry:
                     PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We visited the upper cave with a pellet before.")
-                    timeSinceThrow = PtGetDniTime() - int(lastThrowEntry.getValue())
+                    timeSinceThrow = PtGetServerTime() - int(lastThrowEntry.getValue())
                     PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): We dropped the pellet {timeSinceThrow}s ago.")
                     if timeSinceThrow <= kSinglePlayerThrowTimeCap:
                         PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): Which is within {kSinglePlayerThrowTimeCap}s. Run responder.")
@@ -172,7 +172,7 @@ class PelletBahroCave(ptResponder):
                     entry.save()
                     avatar = PtGetLocalAvatar()
                     avatar.avatar.registerForBehaviorNotify(self.key)
-                    vault.addChronicleEntry(kLastThrowChronicle, 0, str(PtGetDniTime()))
+                    ptAgeVault().addChronicleEntry(kLastThrowChronicle, 0, str(PtGetServerTime()))
                 else:
                     return
             else:
