@@ -78,9 +78,6 @@ bool plGLPipeline::PrepForRender(plDrawable* drawable, std::vector<int16_t>& vis
     return false;
 }
 
-void plGLPipeline::Render(plDrawable* d, const std::vector<int16_t>& visList)
-{}
-
 plTextFont* plGLPipeline::MakeTextFont(ST::string face, uint16_t size)
 {
     return nullptr;
@@ -122,14 +119,6 @@ hsGDeviceRef* plGLPipeline::MakeRenderTargetRef(plRenderTarget* owner)
     return nullptr;
 }
 
-void plGLPipeline::PushRenderTarget(plRenderTarget* target)
-{}
-
-plRenderTarget* plGLPipeline::PopRenderTarget()
-{
-    return nullptr;
-}
-
 bool plGLPipeline::BeginRender()
 {
     return false;
@@ -148,37 +137,10 @@ bool plGLPipeline::IsFullScreen() const
     return false;
 }
 
-uint32_t plGLPipeline::ColorDepth() const
-{
-    return 0;
-}
-
 void plGLPipeline::Resize(uint32_t width, uint32_t height)
 {}
 
-bool plGLPipeline::CheckResources()
-{
-    return false;
-}
-
 void plGLPipeline::LoadResources()
-{}
-
-void plGLPipeline::SetZBiasScale(float scale)
-{}
-
-float plGLPipeline::GetZBiasScale() const
-{
-    return 0.0f;
-}
-
-void plGLPipeline::SetWorldToCamera(const hsMatrix44& w2c, const hsMatrix44& c2w)
-{}
-
-void plGLPipeline::RefreshScreenMatrices()
-{}
-
-void plGLPipeline::SubmitClothingOutfit(plClothingOutfit* co)
 {}
 
 bool plGLPipeline::SetGamma(float eR, float eG, float eB)
