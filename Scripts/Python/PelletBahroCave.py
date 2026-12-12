@@ -153,7 +153,6 @@ class PelletBahroCave(ptResponder):
                     PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): We dropped the pellet {timeSinceThrow}s ago.")
                     if timeSinceThrow <= kSinglePlayerThrowTimeCap:
                         PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): Which is within {kSinglePlayerThrowTimeCap}s. Run responder.")
-                        global gotPellet
                         gotPellet = pelletSDL
                         RespFadeInPellet.run(self.key)
                     else:
