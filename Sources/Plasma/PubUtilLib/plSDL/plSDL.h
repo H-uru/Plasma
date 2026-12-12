@@ -183,8 +183,8 @@ public:
     plStateVariable() : fFlags(0) {}
     virtual ~plStateVariable() {}
 
-    ST::string GetName() const { return GetVarDescriptor()->GetName(); }
-    bool IsNamed(const char* n) const { return (n && !GetName().compare_i(n)); }
+    const ST::string& GetName() const { return GetVarDescriptor()->GetName(); }
+    bool IsNamed(const ST::string& n) const { return (!n.empty() && !GetName().compare_i(n)); }
     virtual int GetCount() const = 0;
 
     // conversion ops

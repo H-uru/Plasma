@@ -123,15 +123,15 @@ public:
     virtual const plSDVarDescriptor* GetAsSDVarDescriptor() const = 0;
 
     // getters
-    ST::string GetDefault()    const { return fDefault; }
-    ST::string GetName()   const     { return fName; }
-    Type    GetType() const          { return fType; }
-    ST::string GetTypeString() const { return fTypeString; }
-    int     GetCount() const         { return fCount; }
-    bool    IsInternal() const       { return (fFlags & kInternal) != 0; }
-    bool    IsAlwaysNew() const      { return (fFlags & kAlwaysNew) != 0; }
-    bool    IsVariableLength() const { return (fFlags & kVariableLength) != 0; }
-    ST::string GetDisplayOptions() const { return fDisplayOptions; }
+    const ST::string& GetDefault() const { return fDefault; }
+    const ST::string& GetName() const    { return fName; }
+    Type    GetType() const              { return fType; }
+    const ST::string& GetTypeString() const { return fTypeString; }
+    int     GetCount() const             { return fCount; }
+    bool    IsInternal() const           { return (fFlags & kInternal) != 0; }
+    bool    IsAlwaysNew() const          { return (fFlags & kAlwaysNew) != 0; }
+    bool    IsVariableLength() const     { return (fFlags & kVariableLength) != 0; }
+    const ST::string& GetDisplayOptions() const { return fDisplayOptions; }
     
     // setters
     void    SetDefault(const ST::string& n)  { fDefault = n; }

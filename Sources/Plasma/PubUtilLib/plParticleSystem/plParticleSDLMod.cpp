@@ -47,7 +47,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plSDL/plSDL.h"
 
 // static vars
-char plParticleSDLMod::kStrNumParticles[]="numParticles";
+ST::string plParticleSDLMod::kStrNumParticles = ST_LITERAL("numParticles");
 
 void plParticleSDLMod::IPutCurrentStateIn(plStateDataRecord* dstState)
 {

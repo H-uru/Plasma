@@ -70,17 +70,17 @@ protected:
     uint32_t IApplyModFlags(uint32_t sendFlags) override { return (sendFlags | plSynchedObject::kDontPersistOnServer | plSynchedObject::kIsAvatarState); }
 
 public:
-    // var labels 
-    static char kStrItem[]; 
-    static char kStrTint[]; 
-    static char kStrTint2[];    
-    static char kStrWardrobe[]; 
-    static char kStrSkinTint[];
-    static char kStrFaceBlends[];
-    static char kStrAppearance[];
-    static char kStrClothingDescName[];
-    static char kStrAppearanceDescName[];
-    static char kStrLinkInAnim[];
+    // var labels
+    static ST::string kStrItem;
+    static ST::string kStrTint;
+    static ST::string kStrTint2;
+    static ST::string kStrWardrobe;
+    static ST::string kStrSkinTint;
+    static ST::string kStrFaceBlends;
+    static ST::string kStrAppearance;
+    static ST::string kStrClothingDescName;
+    static ST::string kStrAppearanceDescName;
+    static ST::string kStrLinkInAnim;
     
     CLASSNAME_REGISTER( plClothingSDLModifier );
     GETINTERFACE_ANY( plClothingSDLModifier, plSDLModifier);
@@ -91,8 +91,8 @@ public:
     void SetClothingOutfit(plClothingOutfit* c) { fClothingOutfit=c; }
     
     void PutCurrentStateIn(plStateDataRecord* dstState);
-    const char* GetSDLName() const override { return kSDLClothing; }
-    static const char* GetClothingItemSDRName() { return kStrClothingDescName; }
+    const ST::string&  GetSDLName() const override { return kSDLClothing; }
+    static const ST::string& GetClothingItemSDRName() { return kStrClothingDescName; }
 
     // Pass in a clothing outfit if you want to apply the clothing item. Pass in a closet item if you're just
     // looking to parse the SDL info.

@@ -55,16 +55,18 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
+
 // static vars
-char plMorphSequenceSDLMod::kStrMorphArrayDescName[]="MorphArray";
-char plMorphSequenceSDLMod::kStrWeights[]="weights";
+ST::string plMorphSequenceSDLMod::kStrMorphArrayDescName = "MorphArray"_st;
+ST::string plMorphSequenceSDLMod::kStrWeights = "weights"_st;
 
-char plMorphSequenceSDLMod::kStrMorphSetDescName[]="MorphSet";
-char plMorphSequenceSDLMod::kStrMesh[]="mesh";
-char plMorphSequenceSDLMod::kStrArrays[]="arrays";
+ST::string plMorphSequenceSDLMod::kStrMorphSetDescName = "MorphSet"_st;
+ST::string plMorphSequenceSDLMod::kStrMesh = "mesh"_st;
+ST::string plMorphSequenceSDLMod::kStrArrays = "arrays"_st;
 
-char plMorphSequenceSDLMod::kStrTargetID[]="targetID";
-char plMorphSequenceSDLMod::kStrMorphs[]="morphs";
+ST::string plMorphSequenceSDLMod::kStrTargetID = "targetID"_st;
+ST::string plMorphSequenceSDLMod::kStrMorphs = "morphs"_st;
 
 void plMorphSequenceSDLMod::PutCurrentStateIn(plStateDataRecord* dstState)
 {

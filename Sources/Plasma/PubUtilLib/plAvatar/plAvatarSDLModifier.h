@@ -63,9 +63,9 @@ class plAvBrainDrive;
 class plAvatarPhysicalSDLModifier : public plSDLModifier
 {
 protected:
-    static char kStrPosition[];
-    static char kStrRotation[];
-    static char kStrSubworld[];
+    static ST::string kStrPosition;
+    static ST::string kStrRotation;
+    static ST::string kStrSubworld;
 
     void ISetCurrentStateFrom(const plStateDataRecord* srcState) override;
     void IPutCurrentStateIn(plStateDataRecord* dstState) override;
@@ -76,57 +76,57 @@ public:
     CLASSNAME_REGISTER( plAvatarPhysicalSDLModifier );
     GETINTERFACE_ANY( plAvatarPhysicalSDLModifier, plSDLModifier);
 
-    const char* GetSDLName() const override { return kSDLAvatarPhysical; }
+    const ST::string& GetSDLName() const override { return kSDLAvatarPhysical; }
 
 };
 
 class plAvatarSDLModifier : public plSDLModifier
 {
 protected:
-    static char kStrBrainStack[];
-    static char kStrInvisibilityLevel[];
+    static ST::string kStrBrainStack;
+    static ST::string kStrInvisibilityLevel;
 
     // var labels 
     struct StandardStageVarNames
     {
-        static char kStrName[]; 
-        static char kStrNumLoops[];
-        static char kStrForward[];
-        static char kStrBackward[];
-        static char kStrStageAdvance[];
-        static char kStrStageRegress[];
-        static char kStrNotifyEnter[];
-        static char kStrNotifyLoop[];
-        static char kStrNotifyStageAdvance[];
-        static char kStrNotifyStageRegress[];
-        static char kStrUseGlobalCoords[];
-        static char kStrLocalTime[];
-        static char kStrCurrentLoop[];
-        static char kStrIsAttached[];       
+        static ST::string kStrName;
+        static ST::string kStrNumLoops;
+        static ST::string kStrForward;
+        static ST::string kStrBackward;
+        static ST::string kStrStageAdvance;
+        static ST::string kStrStageRegress;
+        static ST::string kStrNotifyEnter;
+        static ST::string kStrNotifyLoop;
+        static ST::string kStrNotifyStageAdvance;
+        static ST::string kStrNotifyStageRegress;
+        static ST::string kStrUseGlobalCoords;
+        static ST::string kStrLocalTime;
+        static ST::string kStrCurrentLoop;
+        static ST::string kStrIsAttached;
     };
 
     struct GenericBrainVarNames
     {
-        static char kStrStages[];       
-        static char kStrCurrentStage[];     
-        static char kStrFreezePhysicalAtEnd[];
-        static char kStrCallbackRcvr[];
-        static char kStrMovingForward[];
-        static char kStrExitFlags[];
-        static char kStrType[];
-        static char kStrMode[];
-        static char kStrFadeIn[];
-        static char kStrFadeOut[];
-        static char kStrMoveMode[];
-        static char kStrBodyUsage[];
+        static ST::string kStrStages;
+        static ST::string kStrCurrentStage;
+        static ST::string kStrFreezePhysicalAtEnd;
+        static ST::string kStrCallbackRcvr;
+        static ST::string kStrMovingForward;
+        static ST::string kStrExitFlags;
+        static ST::string kStrType;
+        static ST::string kStrMode;
+        static ST::string kStrFadeIn;
+        static ST::string kStrFadeOut;
+        static ST::string kStrMoveMode;
+        static ST::string kStrBodyUsage;
     }; 
 
 
     struct BrainUnionVarNames
     {
-        static char kGenericBrain[];
-        static char kClimbBrain[];
-        static char kDriveBrain[];
+        static ST::string kGenericBrain;
+        static ST::string kClimbBrain;
+        static ST::string kDriveBrain;
     };
 
     /** Top level: gets the current avatar brain state for any number of brains
@@ -157,28 +157,28 @@ protected:
 public:
     CLASSNAME_REGISTER( plAvatarSDLModifier );
     GETINTERFACE_ANY( plAvatarSDLModifier, plSDLModifier);
-        
-    const char* GetSDLName() const override { return kSDLAvatar; }
+
+    const ST::string& GetSDLName() const override { return kSDLAvatar; }
 
     // trying a new approach, which is to let the climb brain read its own SDL.
     // this allows us to synch protected data members with either creating a friend
     // relationship or punching a lot of hole's in the object's encapsulation
     struct ClimbBrainVarNames
     {
-        static char kStrCurMode[];
-        static char kStrNextMode[];
-        static char kStrAllowedDirections[];
-        static char kStrAllowedDismounts[];
-        static char kStrVertProbeLength[];
-        static char kStrHorizProbeLength[];
-        static char kStrCurStageAttached[];
-        static char kStrCurStage[];
-        static char kStrCurStageTime[];
-        static char kStrCurStageStrength[];
-        static char kStrExitStageAttached[];
-        static char kStrExitStage[];
-        static char kStrExitStageTime[];
-        static char kStrExitStageStrength[];
+        static ST::string kStrCurMode;
+        static ST::string kStrNextMode;
+        static ST::string kStrAllowedDirections;
+        static ST::string kStrAllowedDismounts;
+        static ST::string kStrVertProbeLength;
+        static ST::string kStrHorizProbeLength;
+        static ST::string kStrCurStageAttached;
+        static ST::string kStrCurStage;
+        static ST::string kStrCurStageTime;
+        static ST::string kStrCurStageStrength;
+        static ST::string kStrExitStageAttached;
+        static ST::string kStrExitStage;
+        static ST::string kStrExitStageTime;
+        static ST::string kStrExitStageStrength;
     };
 };
 

@@ -113,7 +113,7 @@ public:
     CLASSNAME_REGISTER(plExcludeRegionSDLModifier);
     GETINTERFACE_ANY(plExcludeRegionSDLModifier, plSDLModifier);
 
-    const char* GetSDLName() const override { return kSDLXRegion; }
+    const ST::string& GetSDLName() const override { return kSDLXRegion; }
 };
 
 #endif // plExcludeRegionModifier_inc

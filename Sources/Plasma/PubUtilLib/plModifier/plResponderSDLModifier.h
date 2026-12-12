@@ -54,15 +54,15 @@ class plStateDataRecord;
 class plResponderSDLModifier : public plSDLModifier
 {
 protected:
-    // var labels 
-    static char kStrCurState[]; 
-    static char kStrCurCommand[];   
-    static char kStrNetRequest[];   
-    static char kStrCompletedEvents[];
-    static char kStrEnabled[];
-    static char kStrPlayerKey[];
-    static char kStrTriggerer[];
-    
+    // var labels
+    static ST::string kStrCurState;
+    static ST::string kStrCurCommand;
+    static ST::string kStrNetRequest;
+    static ST::string kStrCompletedEvents;
+    static ST::string kStrEnabled;
+    static ST::string kStrPlayerKey;
+    static ST::string kStrTriggerer;
+
     plResponderModifier* fResponder;
 
     void IPutCurrentStateIn(plStateDataRecord* dstState) override;
@@ -73,7 +73,7 @@ public:
         
     plResponderSDLModifier() : fResponder() { }
 
-    const char* GetSDLName() const override { return kSDLResponder; }
+    const ST::string& GetSDLName() const override { return kSDLResponder; }
     plKey GetStateOwnerKey() const override;
 
     plResponderModifier* GetResponder() const { return fResponder; }

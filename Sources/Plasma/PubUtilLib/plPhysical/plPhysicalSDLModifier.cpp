@@ -51,11 +51,14 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plSDL/plSDL.h"
 #include "plStatusLog/plStatusLog.h"
 
+using namespace ST::literals;
+
 // static vars
-static const char* kStrLinear       = "linear";
-static const char* kStrAngular      = "angular";
-static const char* kStrPosition     = "position";
-static const char* kStrOrientation  = "orientation";
+static const ST::string kStrLinear       = "linear"_st;
+static const ST::string kStrAngular      = "angular"_st;
+static const ST::string kStrPosition     = "position"_st;
+static const ST::string kStrOrientation  = "orientation"_st;
+static const ST::string kStrSubworld     = "subworld"_st;
 
 int plPhysicalSDLModifier::fLogLevel = 0;
 
@@ -183,7 +186,7 @@ static void IGetVars(plStateDataRecord::SimpleVarsList& vars,
             isAngVSet = true;
         }
         else
-        if (vars[i]->IsNamed("subworld"))
+        if (vars[i]->IsNamed(kStrSubworld))
         {
             // Unused
         }

@@ -283,7 +283,7 @@ plExcludeRegionSDLModifier::plExcludeRegionSDLModifier(plExcludeRegionModifier* 
 {
 }
 
-static const char* kXRegionSDLCleared = "cleared";
+static ST::string kXRegionSDLCleared = ST_LITERAL("cleared");
 
 void plExcludeRegionSDLModifier::IPutCurrentStateIn(plStateDataRecord* dstState)
 {

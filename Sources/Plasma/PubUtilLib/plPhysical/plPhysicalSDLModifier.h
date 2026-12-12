@@ -60,7 +60,7 @@ public:
     CLASSNAME_REGISTER( plPhysicalSDLModifier );
     GETINTERFACE_ANY( plPhysicalSDLModifier, plSDLModifier);
 
-    const char* GetSDLName() const override { return kSDLPhysical; }
+    const ST::string& GetSDLName() const override { return kSDLPhysical; }
 
     // For the console
     static void SetLogLevel(int level) { fLogLevel = level; }
