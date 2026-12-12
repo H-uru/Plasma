@@ -298,6 +298,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+        # Homebrew no longer provides binary bottles for Intel architecture,
+        # so we configure it to use the Intelbrew bottles instead:
+        # https://intelbrew.sh/
+        # https://github.com/d4rkwyng/intelbrew
+      - name: Setup homebrew for Intel
+        if: matrix.platform.arch == 'x86_64'
+        run: |
+          echo "HOMEBREW_NO_INSTALL_FROM_API=1" >> $GITHUB_ENV
+          echo "HOMEBREW_CORE_GIT_REMOTE=https://github.com/d4rkwyng/intelbrew-core" >> $GITHUB_ENV
+          echo "HOMEBREW_BREW_GIT_REMOTE=https://github.com/d4rkwyng/brew" >> $GITHUB_ENV
+
       - name: Install dependencies
         run: |
           brew install -q \
@@ -305,8 +316,8 @@ jobs:
               autoconf-archive \
               automake \
               libtool \
+              mono \
               nasm \
-              nuget \
               python-setuptools
 
       - name: Install Qt
@@ -322,6 +333,9 @@ jobs:
         uses: jwlawson/actions-setup-cmake@v2
         with:
           cmake-version: ${{ env.CMAKE_VERSION }}
+
+      - name: Setup NuGet
+        uses: nuget/setup-nuget@v4
 
       - name: Configure NuGet
         run: |
