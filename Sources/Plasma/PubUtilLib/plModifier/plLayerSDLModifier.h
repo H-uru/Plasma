@@ -75,7 +75,7 @@ public:
         
     plLayerSDLModifier() : fLayerAnimation() { }
 
-    const char* GetSDLName() const override { return kSDLLayer; }
+    const ST::string& GetSDLName() const override { return kSDLLayer; }
 
     plLayerAnimation* GetLayerAnimation() const { return fLayerAnimation; }
     void SetLayerAnimation(plLayerAnimation* l) { fLayerAnimation = l; AddTarget(nullptr); }

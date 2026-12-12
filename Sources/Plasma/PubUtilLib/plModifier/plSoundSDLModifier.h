@@ -66,7 +66,7 @@ public:
     CLASSNAME_REGISTER( plSoundSDLModifier );
     GETINTERFACE_ANY( plSoundSDLModifier, plSDLModifier);
         
-    const char* GetSDLName() const override { return kSDLSound; }
+    const ST::string& GetSDLName() const override { return kSDLSound; }
 };
 
 #endif  // plSoundSDLModifier_inc

@@ -76,7 +76,7 @@ public:
     CLASSNAME_REGISTER( plAvatarPhysicalSDLModifier );
     GETINTERFACE_ANY( plAvatarPhysicalSDLModifier, plSDLModifier);
 
-    const char* GetSDLName() const override { return kSDLAvatarPhysical; }
+    const ST::string& GetSDLName() const override { return kSDLAvatarPhysical; }
 
 };
 
@@ -157,8 +157,8 @@ protected:
 public:
     CLASSNAME_REGISTER( plAvatarSDLModifier );
     GETINTERFACE_ANY( plAvatarSDLModifier, plSDLModifier);
-        
-    const char* GetSDLName() const override { return kSDLAvatar; }
+
+    const ST::string& GetSDLName() const override { return kSDLAvatar; }
 
     // trying a new approach, which is to let the climb brain read its own SDL.
     // this allows us to synch protected data members with either creating a friend

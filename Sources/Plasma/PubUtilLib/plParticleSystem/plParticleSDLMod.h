@@ -70,7 +70,7 @@ public:
     plParticleSDLMod(bool attachedToAvatar = false): fAttachedToAvatar(attachedToAvatar) {}
     
     void PutCurrentStateIn(plStateDataRecord* dstState);
-    const char* GetSDLName() const override { return kSDLParticleSystem; }
+    const ST::string& GetSDLName() const override { return kSDLParticleSystem; }
 
     void SetAttachedToAvatar(bool attached) {fAttachedToAvatar = attached;}
 };

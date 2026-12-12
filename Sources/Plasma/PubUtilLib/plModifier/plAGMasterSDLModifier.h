@@ -81,7 +81,7 @@ public:
     plAGMasterSDLModifier() {}
     ~plAGMasterSDLModifier() {}
 
-    const char* GetSDLName() const override { return kSDLAGMaster; }
+    const ST::string& GetSDLName() const override { return kSDLAGMaster; }
 };
 
 #endif  // plAGMasterSDLModifier_inc

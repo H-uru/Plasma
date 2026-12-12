@@ -73,7 +73,7 @@ public:
         
     plResponderSDLModifier() : fResponder() { }
 
-    const char* GetSDLName() const override { return kSDLResponder; }
+    const ST::string& GetSDLName() const override { return kSDLResponder; }
     plKey GetStateOwnerKey() const override;
 
     plResponderModifier* GetResponder() const { return fResponder; }

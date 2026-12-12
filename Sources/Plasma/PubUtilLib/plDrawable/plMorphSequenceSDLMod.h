@@ -89,7 +89,7 @@ public:
     
     void SetCurrentStateFrom(const plStateDataRecord* srcState);
     void PutCurrentStateIn(plStateDataRecord* dstState);
-    const char* GetSDLName() const override { return kSDLMorphSequence; }
+    const ST::string& GetSDLName() const override { return kSDLMorphSequence; }
 
     void SetIsAvatar(bool avatar) { fIsAvatar = avatar; }
 };
