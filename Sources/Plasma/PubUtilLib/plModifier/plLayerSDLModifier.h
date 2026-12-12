@@ -57,14 +57,14 @@ class plLayerSDLModifier : public plAnimTimeConvertSDLModifier
 {
 protected:
 
-    static char kStrAtc[];      // animTimeConvert var name
-    static char kStrPassThruChannels[];
-    static char kStrTransform[];
-    static char kStrChannelData[];
-    //static char   kStrPreShadeColor[];
-    //static char   kStrRuntimeColor[];
-    //static char   kStrAmbientColor[];
-    //static char   kStrOpacity[];
+    static ST::string kStrAtc;      // animTimeConvert var name
+    static ST::string kStrPassThruChannels;
+    static ST::string kStrTransform;
+    static ST::string kStrChannelData;
+    //static ST::string   kStrPreShadeColor;
+    //static ST::string   kStrRuntimeColor;
+    //static ST::string   kStrAmbientColor;
+    //static ST::string   kStrOpacity;
     plLayerAnimation* fLayerAnimation;
 
     void IPutCurrentStateIn(plStateDataRecord* dstState) override;

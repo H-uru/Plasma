@@ -61,9 +61,9 @@ protected:
     void ISetCurrentStateFrom(const plStateDataRecord* srcState) override;
     uint32_t IApplyModFlags(uint32_t sendFlags) override;
 public:
-    // var labels 
-    static char kStrNumParticles[]; 
-    
+    // var labels
+    static ST::string kStrNumParticles;
+
     CLASSNAME_REGISTER( plParticleSDLMod );
     GETINTERFACE_ANY( plParticleSDLMod, plSDLModifier);
     

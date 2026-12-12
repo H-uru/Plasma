@@ -60,8 +60,8 @@ protected:
     // var labels 
     struct AGMasterVarNames
     {
-        static char kStrAtcs[];     // animTimeConverts
-        static char kStrBlends[];
+        static ST::string kStrAtcs;     // animTimeConverts
+        static ST::string kStrBlends;
     };
 
     plAGMasterMod* IGetObjectsAGMasterMod(plSceneObject* obj);

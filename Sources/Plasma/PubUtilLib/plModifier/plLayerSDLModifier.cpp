@@ -47,15 +47,17 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plSDL/plSDL.h"
 #include "plSurface/plLayerAnimation.h"
 
+using namespace ST::literals;
+
 // static vars
-char plLayerSDLModifier::kStrAtc[]="atc";
-char plLayerSDLModifier::kStrPassThruChannels[]="passThruChannels";
-char plLayerSDLModifier::kStrTransform[]="transform";
-char plLayerSDLModifier::kStrChannelData[]="channelData";
-//char plLayerSDLModifier::kStrPreShadeColor[]="preshadeColor";
-//char plLayerSDLModifier::kStrRuntimeColor[]="runtimeColor";
-//char plLayerSDLModifier::kStrAmbientColor[]="ambientColor";
-//char plLayerSDLModifier::kStrOpacity[]="opacity";
+ST::string plLayerSDLModifier::kStrAtc = "atc"_st;
+ST::string plLayerSDLModifier::kStrPassThruChannels = "passThruChannels"_st;
+ST::string plLayerSDLModifier::kStrTransform = "transform"_st;
+ST::string plLayerSDLModifier::kStrChannelData = "channelData"_st;
+//ST::string plLayerSDLModifier::kStrPreShadeColor = "preshadeColor"_st;
+//ST::string plLayerSDLModifier::kStrRuntimeColor = "runtimeColor"_st;
+//ST::string plLayerSDLModifier::kStrAmbientColor = "ambientColor"_st;
+//ST::string plLayerSDLModifier::kStrOpacity = "opacity"_st;
 
 plKey plLayerSDLModifier::GetStateOwnerKey() const
 { 

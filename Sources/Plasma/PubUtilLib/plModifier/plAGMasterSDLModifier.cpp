@@ -53,10 +53,11 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plMessage/plAnimCmdMsg.h"
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
 
 // static vars
-char plAGMasterSDLModifier::AGMasterVarNames::kStrAtcs[]="atcs";
-char plAGMasterSDLModifier::AGMasterVarNames::kStrBlends[]="blends";
+ST::string plAGMasterSDLModifier::AGMasterVarNames::kStrAtcs = "atcs"_st;
+ST::string plAGMasterSDLModifier::AGMasterVarNames::kStrBlends = "blends"_st;
 
 uint32_t plAGMasterSDLModifier::IApplyModFlags(uint32_t sendFlags)
 {

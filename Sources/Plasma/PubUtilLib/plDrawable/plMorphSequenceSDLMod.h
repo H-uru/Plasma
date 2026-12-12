@@ -70,16 +70,16 @@ protected:
     bool fIsAvatar;
 
 public:
-    // var labels   
-    static char kStrMorphArrayDescName[];
-    static char kStrWeights[];  
+    // var labels
+    static ST::string kStrMorphArrayDescName;
+    static ST::string kStrWeights;
     
-    static char kStrMorphSetDescName[];
-    static char kStrMesh[];
-    static char kStrArrays[];
+    static ST::string kStrMorphSetDescName;
+    static ST::string kStrMesh;
+    static ST::string kStrArrays;
     
-    static char kStrTargetID[];
-    static char kStrMorphs[];
+    static ST::string kStrTargetID;
+    static ST::string kStrMorphs;
     
 
     CLASSNAME_REGISTER( plMorphSequenceSDLMod );

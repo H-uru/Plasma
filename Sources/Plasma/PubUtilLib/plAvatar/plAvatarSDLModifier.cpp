@@ -54,59 +54,61 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plNetClient/plNetClientMgr.h"
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
+
 // static vars
-char    plAvatarPhysicalSDLModifier::kStrPosition[] = "position";
-char    plAvatarPhysicalSDLModifier::kStrRotation[] = "rotation";
-char    plAvatarPhysicalSDLModifier::kStrSubworld[] = "subworld";
+ST::string plAvatarPhysicalSDLModifier::kStrPosition = "position"_st;
+ST::string plAvatarPhysicalSDLModifier::kStrRotation = "rotation"_st;
+ST::string plAvatarPhysicalSDLModifier::kStrSubworld = "subworld"_st;
 
-char    plAvatarSDLModifier::kStrBrainStack[] = "brainStack";
-char    plAvatarSDLModifier::kStrInvisibilityLevel[] = "invisibilityLevel";
+ST::string plAvatarSDLModifier::kStrBrainStack = "brainStack"_st;
+ST::string plAvatarSDLModifier::kStrInvisibilityLevel = "invisibilityLevel"_st;
 
-char    plAvatarSDLModifier::StandardStageVarNames::kStrName[]="name";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrNumLoops[]="numLoops";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrForward[]="forward";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrBackward[]="backward";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrStageAdvance[]="stageAdvance";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrStageRegress[]="stageRegress";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrNotifyEnter[]="notifyEnter";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrNotifyLoop[]="notifyLoop";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrNotifyStageAdvance[]="notifyStageAdvance";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrNotifyStageRegress[]="notifyStageRegress";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrUseGlobalCoords[]="useGlobalCoords";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrLocalTime[]="localTime";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrCurrentLoop[]="currentLoop";
-char    plAvatarSDLModifier::StandardStageVarNames::kStrIsAttached[]="isAttached";
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrName = "name"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrNumLoops = "numLoops"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrForward = "forward"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrBackward = "backward"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrStageAdvance = "stageAdvance"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrStageRegress = "stageRegress"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrNotifyEnter = "notifyEnter"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrNotifyLoop = "notifyLoop"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrNotifyStageAdvance = "notifyStageAdvance"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrNotifyStageRegress = "notifyStageRegress"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrUseGlobalCoords = "useGlobalCoords"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrLocalTime = "localTime"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrCurrentLoop = "currentLoop"_st;
+ST::string plAvatarSDLModifier::StandardStageVarNames::kStrIsAttached = "isAttached"_st;
 
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrStages[]="stages";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrCurrentStage[]="currentStage";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrCallbackRcvr[]="callbackRcvr";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrMovingForward[]="movingForward";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrExitFlags[]="exitFlags";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrType[]="type";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrMode[]="mode";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrFadeIn[]="fadeIn";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrFadeOut[]="fadeOut";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrMoveMode[]="moveMode";
-char    plAvatarSDLModifier::GenericBrainVarNames::kStrBodyUsage[]="bodyUsage";
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrStages = "stages"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrCurrentStage = "currentStage"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrCallbackRcvr = "callbackRcvr"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrMovingForward = "movingForward"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrExitFlags = "exitFlags"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrType = "type"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrMode = "mode"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrFadeIn = "fadeIn"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrFadeOut = "fadeOut"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrMoveMode = "moveMode"_st;
+ST::string plAvatarSDLModifier::GenericBrainVarNames::kStrBodyUsage = "bodyUsage"_st;
 
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrCurMode[]="curMode";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrNextMode[]="nextMode";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrAllowedDirections[]="allowedDirections";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrAllowedDismounts[]="allowedDismounts";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrVertProbeLength[]="vertProbeLength";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrHorizProbeLength[]="horizProbeLength";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStageAttached[]="curStageAttached";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStage[]="curStage";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStageTime[]="curStageTime";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStageStrength[]="curStageStrength";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStageAttached[]="exitStageAttached";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStage[]="exitStage";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStageTime[]="exitStageTime";
-char    plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStageStrength[]="exitStageStrength";
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrCurMode = "curMode"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrNextMode = "nextMode"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrAllowedDirections = "allowedDirections"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrAllowedDismounts = "allowedDismounts"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrVertProbeLength = "vertProbeLength"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrHorizProbeLength = "horizProbeLength"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStageAttached = "curStageAttached"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStage = "curStage"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStageTime = "curStageTime"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrCurStageStrength = "curStageStrength"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStageAttached = "exitStageAttached"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStage = "exitStage"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStageTime = "exitStageTime"_st;
+ST::string plAvatarSDLModifier::ClimbBrainVarNames::kStrExitStageStrength = "exitStageStrength"_st;
 
-char    plAvatarSDLModifier::BrainUnionVarNames::kGenericBrain[]="fGenericBrain";
-char    plAvatarSDLModifier::BrainUnionVarNames::kClimbBrain[]="fClimbBrain";
-char    plAvatarSDLModifier::BrainUnionVarNames::kDriveBrain[]="fDriveBrain";
+ST::string plAvatarSDLModifier::BrainUnionVarNames::kGenericBrain = "fGenericBrain"_st;
+ST::string plAvatarSDLModifier::BrainUnionVarNames::kClimbBrain = "fClimbBrain"_st;
+ST::string plAvatarSDLModifier::BrainUnionVarNames::kDriveBrain = "fDriveBrain"_st;
 
 void plAvatarPhysicalSDLModifier::ISetCurrentStateFrom(const plStateDataRecord* srcState)
 {
