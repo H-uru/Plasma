@@ -34,12 +34,7 @@
       "openssl",
       "opus",
       "physx",
-      {
-        "name": "python3",
-        "features": [
-          "deprecated-win7-support"
-        ]
-      },
+      "python3",
       "speex",
       "string-theory",
       {
@@ -78,7 +73,7 @@
         ]
       }
     },
-    "builtin-baseline": "9e593bb18ea69cc5095e012465dcd675a822ed0d",
+    "builtin-baseline": "eecf7c2a5db0c23fd0a9830007c9a0c26076ed74",
     "vcpkg-configuration": {
       "overlay-ports": ["./Scripts/Ports"],
       "overlay-triplets": ["./Scripts/Triplets"]
