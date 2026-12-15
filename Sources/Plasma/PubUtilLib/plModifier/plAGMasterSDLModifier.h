@@ -60,8 +60,8 @@ protected:
     // var labels 
     struct AGMasterVarNames
     {
-        static char kStrAtcs[];     // animTimeConverts
-        static char kStrBlends[];
+        static ST::string kStrAtcs;     // animTimeConverts
+        static ST::string kStrBlends;
     };
 
     plAGMasterMod* IGetObjectsAGMasterMod(plSceneObject* obj);
@@ -81,7 +81,7 @@ public:
     plAGMasterSDLModifier() {}
     ~plAGMasterSDLModifier() {}
 
-    const char* GetSDLName() const override { return kSDLAGMaster; }
+    const ST::string& GetSDLName() const override { return kSDLAGMaster; }
 };
 
 #endif  // plAGMasterSDLModifier_inc

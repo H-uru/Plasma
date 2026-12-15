@@ -39,17 +39,22 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
       Mead, WA   99021
 
 *==LICENSE==*/
+
 #include "plSDLTypes.h"
 
-const char kSDLPhysical[]="Physical";
-const char kSDLAGMaster[]="AGMaster";
-const char kSDLResponder[]="Responder";
-const char kSDLClothing[]="Clothing";
-const char kSDLAvatar[]="Avatar";
-const char kSDLAvatarPhysical[]="AvatarPhysical";
-const char kSDLLayer[]="Layer";
-const char kSDLSound[]="Sound";
-const char kSDLXRegion[]="XRegion";
-const char kSDLMorphSequence[]="MorphSequence";
-const char kSDLParticleSystem[]="ParticleSystem";
-const char kSDLCloneMessage[]="CloneMessage";
+#include <string_theory/string>
+
+using namespace ST::literals;
+
+const ST::string kSDLPhysical = "Physical"_st;
+const ST::string kSDLAGMaster = "AGMaster"_st;
+const ST::string kSDLResponder = "Responder"_st;
+const ST::string kSDLClothing = "Clothing"_st;
+const ST::string kSDLAvatar = "Avatar"_st;
+const ST::string kSDLAvatarPhysical = "AvatarPhysical"_st;
+const ST::string kSDLLayer = "Layer"_st;
+const ST::string kSDLSound = "Sound"_st;
+const ST::string kSDLXRegion = "XRegion"_st;
+const ST::string kSDLMorphSequence = "MorphSequence"_st;
+const ST::string kSDLParticleSystem = "ParticleSystem"_st;
+const ST::string kSDLCloneMessage = "CloneMessage"_st;

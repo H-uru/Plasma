@@ -47,11 +47,13 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plAudio/plSound.h"
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
+
 // static vars
-char plSoundSDLModifier::kStrVolume[]="desiredVolume";
-char plSoundSDLModifier::kStrTime[]="time";
-char plSoundSDLModifier::kStrPlaying[]="playing";
-char plSoundSDLModifier::kStrSounds[]="sounds";
+ST::string plSoundSDLModifier::kStrVolume = "desiredVolume"_st;
+ST::string plSoundSDLModifier::kStrTime = "time"_st;
+ST::string plSoundSDLModifier::kStrPlaying = "playing"_st;
+ST::string plSoundSDLModifier::kStrSounds = "sounds"_st;
 
 //
 // get current state from audio interface

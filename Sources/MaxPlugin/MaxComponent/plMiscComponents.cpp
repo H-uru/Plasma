@@ -2016,7 +2016,7 @@ class plNetSyncComponent : public plComponent
 {
 protected:
     void ISetNetSync(plSynchedObject* so);
-    void ISetSDLType(plSynchedObject* so, int radioVal, const char* sdlName);
+    void ISetSDLType(plSynchedObject* so, int radioVal, const ST::string& sdlName);
     void ISetMtl(hsGMaterial* mtl);
 
 public:
@@ -2180,7 +2180,7 @@ bool plNetSyncComponent::SetupProperties(plMaxNode* node, plErrorMsg* errMsg)
     return true;
 }
 
-void plNetSyncComponent::ISetSDLType(plSynchedObject* so, int radioVal, const char* sdlName)
+void plNetSyncComponent::ISetSDLType(plSynchedObject* so, int radioVal, const ST::string& sdlName)
 {
     switch (radioVal)
     {

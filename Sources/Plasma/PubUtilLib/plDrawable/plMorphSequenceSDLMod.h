@@ -70,16 +70,16 @@ protected:
     bool fIsAvatar;
 
 public:
-    // var labels   
-    static char kStrMorphArrayDescName[];
-    static char kStrWeights[];  
+    // var labels
+    static ST::string kStrMorphArrayDescName;
+    static ST::string kStrWeights;
     
-    static char kStrMorphSetDescName[];
-    static char kStrMesh[];
-    static char kStrArrays[];
+    static ST::string kStrMorphSetDescName;
+    static ST::string kStrMesh;
+    static ST::string kStrArrays;
     
-    static char kStrTargetID[];
-    static char kStrMorphs[];
+    static ST::string kStrTargetID;
+    static ST::string kStrMorphs;
     
 
     CLASSNAME_REGISTER( plMorphSequenceSDLMod );
@@ -89,7 +89,7 @@ public:
     
     void SetCurrentStateFrom(const plStateDataRecord* srcState);
     void PutCurrentStateIn(plStateDataRecord* dstState);
-    const char* GetSDLName() const override { return kSDLMorphSequence; }
+    const ST::string& GetSDLName() const override { return kSDLMorphSequence; }
 
     void SetIsAvatar(bool avatar) { fIsAvatar = avatar; }
 };

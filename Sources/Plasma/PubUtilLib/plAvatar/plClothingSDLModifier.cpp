@@ -52,18 +52,19 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
 
 // static vars
-char plClothingSDLModifier::kStrItem[]="item";
-char plClothingSDLModifier::kStrTint[]="tint";
-char plClothingSDLModifier::kStrTint2[]="tint2";
-char plClothingSDLModifier::kStrWardrobe[]="wardrobe";
-char plClothingSDLModifier::kStrSkinTint[]="skinTint";
-char plClothingSDLModifier::kStrFaceBlends[]="faceBlends";
-char plClothingSDLModifier::kStrAppearance[]="appearance";
-char plClothingSDLModifier::kStrClothingDescName[]="clothingItem";
-char plClothingSDLModifier::kStrAppearanceDescName[]="appearanceOptions";
-char plClothingSDLModifier::kStrLinkInAnim[] = "linkInAnim";
+ST::string plClothingSDLModifier::kStrItem="item"_st;
+ST::string plClothingSDLModifier::kStrTint="tint"_st;
+ST::string plClothingSDLModifier::kStrTint2="tint2"_st;
+ST::string plClothingSDLModifier::kStrWardrobe="wardrobe"_st;
+ST::string plClothingSDLModifier::kStrSkinTint="skinTint"_st;
+ST::string plClothingSDLModifier::kStrFaceBlends="faceBlends"_st;
+ST::string plClothingSDLModifier::kStrAppearance="appearance"_st;
+ST::string plClothingSDLModifier::kStrClothingDescName="clothingItem"_st;
+ST::string plClothingSDLModifier::kStrAppearanceDescName="appearanceOptions"_st;
+ST::string plClothingSDLModifier::kStrLinkInAnim="linkInAnim"_st;
 
 //
 // init latest data

@@ -55,10 +55,10 @@ class plSoundSDLModifier : public plSDLModifier
 {
 protected:
     // var labels 
-    static char kStrVolume[];   
-    static char kStrTime[]; 
-    static char kStrPlaying[];  
-    static char kStrSounds[];   
+    static ST::string kStrVolume;
+    static ST::string kStrTime;
+    static ST::string kStrPlaying;
+    static ST::string kStrSounds;
 
     void IPutCurrentStateIn(plStateDataRecord* dstState) override;
     void ISetCurrentStateFrom(const plStateDataRecord* srcState) override;
@@ -66,7 +66,7 @@ public:
     CLASSNAME_REGISTER( plSoundSDLModifier );
     GETINTERFACE_ANY( plSoundSDLModifier, plSDLModifier);
         
-    const char* GetSDLName() const override { return kSDLSound; }
+    const ST::string& GetSDLName() const override { return kSDLSound; }
 };
 
 #endif  // plSoundSDLModifier_inc

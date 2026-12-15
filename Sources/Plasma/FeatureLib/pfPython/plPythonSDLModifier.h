@@ -96,7 +96,7 @@ public:
     CLASSNAME_REGISTER(plPythonSDLModifier);
     GETINTERFACE_ANY(plPythonSDLModifier, plSDLModifier);
 
-    const char* GetSDLName() const override;
+    const ST::string& GetSDLName() const override;
 
     static bool HasSDL(const ST::string& pythonFile);
     // find the Age global SDL guy... if there is one

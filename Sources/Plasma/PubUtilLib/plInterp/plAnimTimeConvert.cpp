@@ -298,19 +298,13 @@ plAnimTimeConvert& plAnimTimeConvert::IProcessStateChange(double worldTime, floa
     fStates.push_front(state);
     IFlushOldStates();
 
-    const char* sdlName = nullptr;
-
     // This is a huge hack, but avoids circular linking problems :(
     if (fOwner->GetInterface(CLASS_INDEX_SCOPED(plLayerAnimation)))
-        sdlName=kSDLLayer;
+        fOwner->DirtySynchState(kSDLLayer, 0); // Send SDL state update to server
+    else if (fOwner->GetInterface(CLASS_INDEX_SCOPED(plAGMasterMod)))
+        fOwner->DirtySynchState(kSDLAGMaster, 0); // Send SDL state update to server
     else
-    if (fOwner->GetInterface(CLASS_INDEX_SCOPED(plAGMasterMod)))
-        sdlName=kSDLAGMaster;
-    else
-    {
         hsAssert(false, "unknown sdl owner");
-    }
-    fOwner->DirtySynchState(sdlName, 0);        // Send SDL state update to server
 
     return *this;
 }

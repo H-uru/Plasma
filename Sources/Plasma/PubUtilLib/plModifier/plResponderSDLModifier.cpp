@@ -45,14 +45,16 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
+
 // static vars
-char plResponderSDLModifier::kStrCurState[]="curState";
-char plResponderSDLModifier::kStrEnabled[]="enabled";
-char plResponderSDLModifier::kStrCurCommand[]="curCommand";
-char plResponderSDLModifier::kStrNetRequest[]="netRequest";
-char plResponderSDLModifier::kStrCompletedEvents[]="completedEvents";
-char plResponderSDLModifier::kStrPlayerKey[]="playerKey";
-char plResponderSDLModifier::kStrTriggerer[]="triggerer";
+ST::string plResponderSDLModifier::kStrCurState = "curState"_st;
+ST::string plResponderSDLModifier::kStrEnabled = "enabled"_st;
+ST::string plResponderSDLModifier::kStrCurCommand = "curCommand"_st;
+ST::string plResponderSDLModifier::kStrNetRequest = "netRequest"_st;
+ST::string plResponderSDLModifier::kStrCompletedEvents = "completedEvents"_st;
+ST::string plResponderSDLModifier::kStrPlayerKey = "playerKey"_st;
+ST::string plResponderSDLModifier::kStrTriggerer = "triggerer"_st;
 
 plKey plResponderSDLModifier::GetStateOwnerKey() const
 {

@@ -237,11 +237,9 @@ void plPythonSDLModifier::SetItemIdx(const ST::string& key, int idx, PyObject* v
 }
 
 
-const char* plPythonSDLModifier::GetSDLName() const
+const ST::string& plPythonSDLModifier::GetSDLName() const
 {
-    // NOTE:  Not changing GetSDLName since most implementations of this
-    //   virtual function just return a stored string literal.
-    return fOwner->fPythonFile.c_str();
+    return fOwner->fPythonFile;
 }
 
 void plPythonSDLModifier::SetFlags(const ST::string& name, bool sendImmediate, bool skipOwnershipCheck)

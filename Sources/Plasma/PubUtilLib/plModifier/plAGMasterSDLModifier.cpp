@@ -41,6 +41,8 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 *==LICENSE==*/
 #include "plAGMasterSDLModifier.h"
 
+#include <unordered_set>
+
 #include "plgDispatch.h"
 #include "hsTimer.h"
 
@@ -53,20 +55,23 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plMessage/plAnimCmdMsg.h"
 #include "plSDL/plSDL.h"
 
+using namespace ST::literals;
 
 // static vars
-char plAGMasterSDLModifier::AGMasterVarNames::kStrAtcs[]="atcs";
-char plAGMasterSDLModifier::AGMasterVarNames::kStrBlends[]="blends";
+ST::string plAGMasterSDLModifier::AGMasterVarNames::kStrAtcs = "atcs"_st;
+ST::string plAGMasterSDLModifier::AGMasterVarNames::kStrBlends = "blends"_st;
 
 uint32_t plAGMasterSDLModifier::IApplyModFlags(uint32_t sendFlags)
 {
-    // ugly hack so bug light animation state isn't stored on the server
-    if (GetTarget()->GetKeyName().compare("RTOmni-BugLightTest", ST::case_insensitive) == 0)
-        return (sendFlags | plSynchedObject::kDontPersistOnServer | plSynchedObject::kIsAvatarState);
-    // ditto for the KI light
-    if (GetTarget()->GetKeyName().compare("RTOmniKILight", ST::case_insensitive) == 0)
-        return (sendFlags | plSynchedObject::kDontPersistOnServer | plSynchedObject::kIsAvatarState);
+    static std::unordered_set<ST::string, ST::hash_i, ST::equal_i> sDontPersistKeys = {
+        // ugly hack so bug light animation state isn't stored on the server
+        "RTOmni-BugLightTest"_st,
+        // ditto for the KI light
+        "RTOmniKILight"_st
+    };
 
+    if (sDontPersistKeys.find(GetTarget()->GetKeyName()) != sDontPersistKeys.end())
+        sendFlags |= (plSynchedObject::kDontPersistOnServer | plSynchedObject::kIsAvatarState);
     return sendFlags;
 }
 

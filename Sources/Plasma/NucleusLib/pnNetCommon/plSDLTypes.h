@@ -42,17 +42,19 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #ifndef plSDLTypes_inc
 #define plSDLTypes_inc
 
-extern const char kSDLPhysical[];
-extern const char kSDLAGMaster[];
-extern const char kSDLResponder[];
-extern const char kSDLClothing[];
-extern const char kSDLAvatar[];
-extern const char kSDLAvatarPhysical[];
-extern const char kSDLLayer[];
-extern const char kSDLSound[];
-extern const char kSDLXRegion[];
-extern const char kSDLMorphSequence[];
-extern const char kSDLParticleSystem[];
-extern const char kSDLCloneMessage[];
+namespace ST { class string; }
+
+extern const ST::string kSDLPhysical;
+extern const ST::string kSDLAGMaster;
+extern const ST::string kSDLResponder;
+extern const ST::string kSDLClothing;
+extern const ST::string kSDLAvatar;
+extern const ST::string kSDLAvatarPhysical;
+extern const ST::string kSDLLayer;
+extern const ST::string kSDLSound;
+extern const ST::string kSDLXRegion;
+extern const ST::string kSDLMorphSequence;
+extern const ST::string kSDLParticleSystem;
+extern const ST::string kSDLCloneMessage;
 
 #endif  // plSDLTypes_inc
