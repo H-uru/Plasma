@@ -93,6 +93,7 @@ namespace ST { class string; }
         uint8_t fBytes[16]{};
 
         hsDisplayHndl() = default;
+        hsDisplayHndl(std::nullptr_t) {}
 
         template <typename T, hsEnableIfUuidLike_t<T> = 0>
         hsDisplayHndl(const T& value) { memcpy(fBytes, &value, sizeof(value)); }

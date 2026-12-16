@@ -46,6 +46,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "HeadSpin.h"
 #include "plPipeline/hsG3DDeviceSelector.h"
 #include "plPipeline/pl3DPipeline.h"
+#include "pfDisplayHelpers/plNullDisplayHelper.h"
 
 #ifdef HS_BUILD_FOR_MACOS
 #   include "pfDisplayHelpers/plMacDisplayHelper.h"
@@ -110,6 +111,9 @@ int main(int argc, const char* argv[]) {
     if (!helper)
         helper = new plWinDisplayHelper();
 #endif
+
+    if (!helper)
+        helper = new plNullDisplayHelper();
 
     plDisplayHelper::SetInstance(helper);
 
