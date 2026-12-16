@@ -1,4 +1,5 @@
 set(pfDisplayHelpers_SOURCES
+    plNullDisplayHelper.cpp
     $<$<PLATFORM_ID:Darwin>:plMacDisplayHelper.mm>
     $<$<PLATFORM_ID:Windows>:plWinDisplayHelper.cpp>
     $<$<BOOL:${USE_WAYLAND}>:plWaylandDisplayHelper.cpp>
@@ -6,6 +7,7 @@ set(pfDisplayHelpers_SOURCES
 )
 
 set(pfDisplayHelpers_HEADERS
+    plNullDisplayHelper.h
     $<$<PLATFORM_ID:Darwin>:plMacDisplayHelper.h>
     $<$<PLATFORM_ID:Windows>:plWinDisplayHelper.h>
     $<$<BOOL:${USE_WAYLAND}>:plWaylandDisplayHelper.h>
