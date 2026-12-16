@@ -55,7 +55,7 @@ public:
     ~plX11DisplayHelper();
 
     const plDisplayMode& DesktopDisplayMode() const override { return fDesktopDisplayMode; };
-    std::vector<plDisplayMode> GetSupportedDisplayModes(
+    const std::vector<plDisplayMode>& GetSupportedDisplayModes(
             hsDisplayHndl display, int ColorDepth = 32) const override;
     hsDisplayHndl DefaultDisplay() const override;
 

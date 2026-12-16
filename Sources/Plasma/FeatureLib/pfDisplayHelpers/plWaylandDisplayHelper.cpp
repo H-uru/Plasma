@@ -137,7 +137,7 @@ void plWaylandDisplayHelper::SetCurrentScreen(wl_display* display) const
     fDisplayModes.erase(last, fDisplayModes.end());
 }
 
-std::vector<plDisplayMode> plWaylandDisplayHelper::GetSupportedDisplayModes(
+const std::vector<plDisplayMode>& plWaylandDisplayHelper::GetSupportedDisplayModes(
         hsDisplayHndl display, int ColorDepth) const
 {
     // Cache the current display so we can answer repeat requests quickly.
