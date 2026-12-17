@@ -72,7 +72,7 @@ void plWinDisplayHelper::SetCurrentScreen(hsDisplayHndl display) const
     fDisplayModes.erase(last, fDisplayModes.end());
 }
 
-std::vector<plDisplayMode> plWinDisplayHelper::GetSupportedDisplayModes(
+const std::vector<plDisplayMode>& plWinDisplayHelper::GetSupportedDisplayModes(
         hsDisplayHndl display, int ColorDepth) const
 {
     // Cache the current display so we can answer repeat requests quickly.

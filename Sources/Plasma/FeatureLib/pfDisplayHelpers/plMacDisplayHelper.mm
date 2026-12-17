@@ -178,7 +178,7 @@ void plMacDisplayHelper::SetCurrentScreen(NSScreen* screen) const
     fDisplayModes.erase(last, fDisplayModes.end());
 }
 
-std::vector<plDisplayMode> plMacDisplayHelper::GetSupportedDisplayModes(
+const std::vector<plDisplayMode>& plMacDisplayHelper::GetSupportedDisplayModes(
         hsDisplayHndl display, int ColorDepth) const
 {
     // Cache the current display so we can answer repeat requests quickly.

@@ -54,7 +54,7 @@ void plNullDisplayHelper::SetCurrentScreen(hsDisplayHndl display) const
     fDisplayModes.clear();
 }
 
-std::vector<plDisplayMode> plNullDisplayHelper::GetSupportedDisplayModes(
+const std::vector<plDisplayMode>& plNullDisplayHelper::GetSupportedDisplayModes(
         hsDisplayHndl display, int ColorDepth) const
 {
     SetCurrentScreen(display);

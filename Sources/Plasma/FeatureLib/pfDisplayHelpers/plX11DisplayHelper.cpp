@@ -101,7 +101,7 @@ void plX11DisplayHelper::SetCurrentScreen(Display* display) const
     fDisplayModes.erase(last, fDisplayModes.end());
 }
 
-std::vector<plDisplayMode> plX11DisplayHelper::GetSupportedDisplayModes(
+const std::vector<plDisplayMode>& plX11DisplayHelper::GetSupportedDisplayModes(
         hsDisplayHndl display, int ColorDepth) const
 {
     // Cache the current display so we can answer repeat requests quickly.
