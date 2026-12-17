@@ -61,6 +61,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plClient.h"
 #include "plClientLoader.h"
 #include "plClientWindow.h"
+#include "plNullClientWindow.h"
 
 #include "pnEncryption/plChallengeHash.h"
 #include "pnNetBase/pnNbSrvs.h"
@@ -413,7 +414,12 @@ int main(int argc, const char** argv)
     if (cmdParser.IsSpecified(kArgServerIni))
         serverIni = cmdParser.GetString(kArgServerIni);
 
+#ifdef USE_X11
     gWindow = new plX11ClientWindow();
+#else
+    gWindow = new plNullClientWindow();
+#endif
+
     if (!gWindow->PreInit()) {
         hsMessageBox(ST_LITERAL("Failed to pre-initialize plClient"), ST_LITERAL("Error"), hsMessageBoxNormal);
         return 1;
