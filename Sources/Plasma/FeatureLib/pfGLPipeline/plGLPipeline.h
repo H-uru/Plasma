@@ -75,8 +75,6 @@ public:
 
     /*** VIRTUAL METHODS ***/
     bool PreRender(plDrawable* drawable, std::vector<int16_t>& visList, plVisMgr* visMgr=nullptr) override;
-    bool PrepForRender(plDrawable* drawable, std::vector<int16_t>& visList, plVisMgr* visMgr=nullptr) override;
-    void Render(plDrawable* d, const std::vector<int16_t>& visList) override;
     plTextFont* MakeTextFont(ST::string face, uint16_t size) override;
     void CheckVertexBufferRef(plGBufferGroup* owner, uint32_t idx) override;
     void CheckIndexBufferRef(plGBufferGroup* owner, uint32_t idx) override;
@@ -88,21 +86,12 @@ public:
     void ClearRenderTarget(plDrawable* d) override;
     void ClearRenderTarget(const hsColorRGBA* col = nullptr, const float* depth = nullptr) override;
     hsGDeviceRef* MakeRenderTargetRef(plRenderTarget* owner) override;
-    void PushRenderTarget(plRenderTarget* target) override;
-    plRenderTarget* PopRenderTarget() override;
     bool BeginRender() override;
     bool EndRender() override;
     void RenderScreenElements() override;
     bool IsFullScreen() const override;
-    uint32_t ColorDepth() const override;
     void Resize(uint32_t width, uint32_t height) override;
-    bool CheckResources() override;
     void LoadResources() override;
-    void SetZBiasScale(float scale) override;
-    float GetZBiasScale() const override;
-    void SetWorldToCamera(const hsMatrix44& w2c, const hsMatrix44& c2w) override;
-    void RefreshScreenMatrices() override;
-    void SubmitClothingOutfit(plClothingOutfit* co) override;
     bool SetGamma(float eR, float eG, float eB) override;
     bool SetGamma(const uint16_t* const tabR, const uint16_t* const tabG, const uint16_t* const tabB) override;
     bool CaptureScreen(plMipmap* dest, bool flipVertical = false, uint16_t desiredWidth = 0, uint16_t desiredHeight = 0) override;
