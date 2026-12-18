@@ -162,7 +162,8 @@ PyObject* pyAgeVault::FindChronicleEntry( const ST::string& entryName )
 
 void pyAgeVault::AddChronicleEntry( const ST::string& name, uint32_t type, const ST::string& value )
 {
-    VaultAddAgeChronicleEntry(name, type, value);
+    // Blocks because Python code assumes that any node created is available on return.
+    VaultAddAgeChronicleEntryAndWait(name, type, value);
 }
 
 // AGE DEVICES. AKA IMAGERS, WHATEVER.
