@@ -68,6 +68,7 @@ set(plClient_HEADERS
     plClientLoader.h
     plClientUpdateFormat.h
     plClientWindow.h
+    plNullClientWindow.h
 )
 
 set(plClient_SOURCES
