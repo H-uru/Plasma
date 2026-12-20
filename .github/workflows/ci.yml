@@ -305,9 +305,14 @@ jobs:
       - name: Setup homebrew for Intel
         if: matrix.platform.arch == 'x86_64'
         run: |
-          echo "HOMEBREW_NO_INSTALL_FROM_API=1" >> $GITHUB_ENV
-          echo "HOMEBREW_CORE_GIT_REMOTE=https://github.com/d4rkwyng/intelbrew-core" >> $GITHUB_ENV
-          echo "HOMEBREW_BREW_GIT_REMOTE=https://github.com/d4rkwyng/brew" >> $GITHUB_ENV
+          echo "HOMEBREW_NO_INSTALL_FROM_API=$HOMEBREW_NO_INSTALL_FROM_API" >> $GITHUB_ENV
+          echo "HOMEBREW_CORE_GIT_REMOTE=$HOMEBREW_CORE_GIT_REMOTE" >> $GITHUB_ENV
+          echo "HOMEBREW_BREW_GIT_REMOTE=$HOMEBREW_BREW_GIT_REMOTE" >> $GITHUB_ENV
+          brew tap homebrew/core
+        env:
+          HOMEBREW_NO_INSTALL_FROM_API: 1
+          HOMEBREW_CORE_GIT_REMOTE: https://github.com/d4rkwyng/intelbrew-core
+          HOMEBREW_BREW_GIT_REMOTE: https://github.com/d4rkwyng/brew
 
       - name: Install dependencies
         run: |
