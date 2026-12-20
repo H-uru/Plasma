@@ -43,6 +43,7 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #define _plGLDevice_h_
 
 #include "hsMatrix44.h"
+#include "plGLDeviceRef.h"
 
 #include <string_theory/string>
 
@@ -51,8 +52,12 @@ class plRenderTarget;
 
 class plGLDevice
 {
+public:
+    typedef plGLVertexBufferRef VertexBufferRef;
+    typedef plGLIndexBufferRef  IndexBufferRef;
+
 protected:
-    ST::string fErrorMsg;
+    ST::string          fErrorMsg;
     plGLPipeline*       fPipeline;
 
 public:
@@ -74,8 +79,6 @@ public:
     void SetWorldToCameraMatrix(const hsMatrix44& src);
     void SetLocalToWorldMatrix(const hsMatrix44& src);
 
-    struct VertexBufferRef;
-    struct IndexBufferRef;
     struct TextureRef;
 
     ST::string GetErrorString() const { return fErrorMsg; }

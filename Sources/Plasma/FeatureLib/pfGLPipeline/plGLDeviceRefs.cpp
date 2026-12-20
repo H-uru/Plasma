@@ -55,11 +55,6 @@ plProfile_Extern(MemTexture);
 /*****************************************************************************
  ** Generic plGLDeviceRef Functions                                         **
  *****************************************************************************/
-plGLDeviceRef::plGLDeviceRef()
-{
-    fNext = nullptr;
-    fBack = nullptr;
-}
 
 plGLDeviceRef::~plGLDeviceRef()
 {
@@ -88,4 +83,32 @@ void plGLDeviceRef::Link(plGLDeviceRef** back)
         (*back)->fBack = &fNext;
     fBack = back;
     *back = this;
+}
+
+
+/*****************************************************************************
+ ** Vertex buffer cleanup Functions                                         **
+ *****************************************************************************/
+
+plGLVertexBufferRef::~plGLVertexBufferRef()
+{
+    Release();
+}
+
+void plGLVertexBufferRef::Release()
+{
+}
+
+
+/*****************************************************************************
+ ** Index buffer cleanup Functions                                          **
+ *****************************************************************************/
+
+plGLIndexBufferRef::~plGLIndexBufferRef()
+{
+    Release();
+}
+
+void plGLIndexBufferRef::Release()
+{
 }
