@@ -120,23 +120,21 @@ void    plStatusLogMgr::Draw()
 
 //// CreateStatusLog /////////////////////////////////////////////////////////
 
-plStatusLog *plStatusLogMgr::CreateStatusLog( uint8_t numDisplayLines, const plFileName &filename, uint32_t flags )
+plStatusLog *plStatusLogMgr::CreateStatusLog( uint8_t numDisplayLines, plFileName filename, uint32_t flags )
 {
     plFileSystem::CreateDir(IGetBasePath(), true);
-    plStatusLog *log = new plStatusLog( numDisplayLines, filename, flags );
 
     // Put the new log in its alphabetical position
     plStatusLog** nextLog = &fDisplays;
-    while (*nextLog)
-    {
+    while (*nextLog) {
         if (filename.AsString().compare_i((*nextLog)->GetFileName().AsString()) <= 0)
             break;
         nextLog = &(*nextLog)->fNext;
     }
+
+    plStatusLog* log = new plStatusLog(numDisplayLines, std::move(filename), flags);
     log->ILink(nextLog);
-
     log->fDisplayPointer = &fCurrDisplay;
-
     return log;
 }
 
@@ -156,7 +154,7 @@ void    plStatusLogMgr::ToggleStatusLog( plStatusLog *logToDisplay )
 
 void plStatusLogMgr::SetCurrStatusLog(const plFileName& logName)
 {
-    plStatusLog* log = FindLog(logName, false);
+    plStatusLog* log = FindLog(logName.AsString().view(), false);
     if (log != nullptr)
         fCurrDisplay = log;
 }
@@ -195,24 +193,27 @@ void    plStatusLogMgr::PrevStatusLog()
 
 //// FindLog ////////////////////////////////////////////////////////////////
 
-plStatusLog *plStatusLogMgr::FindLog( const plFileName &filename, bool createIfNotFound )
+plStatusLog *plStatusLogMgr::FindLog(std::string_view filename, bool createIfNotFound)
 {
-    plStatusLog *log = fDisplays;
+    plStatusLog* log = fDisplays;
 
-    while (log != nullptr)
-    {
-        if (log->GetFileName().AsString().compare_i(filename.AsString()) == 0)
+    while (log != nullptr) {
+        const ST::string& currFileName = log->GetFileName().AsString();
+        if (currFileName.size() == filename.size() && currFileName.compare_ni(filename.data(), filename.size()) == 0)
             return log;
 
         log = log->fNext;
     }
 
-    if( !createIfNotFound )
+    if (!createIfNotFound)
         return nullptr;
 
     // Didn't find one, so create one! (make it a nice default one :)
-    log = CreateStatusLog( kDefaultNumLines, filename, plStatusLog::kFilledBackground |
-                                                       plStatusLog::kDeleteForMe );
+    log = CreateStatusLog(
+        kDefaultNumLines,
+        plFileName(filename.data(), filename.size()),
+        plStatusLog::kFilledBackground | plStatusLog::kDeleteForMe
+    );
 
     return log;
 }
@@ -259,19 +260,12 @@ bool plStatusLogMgr::DumpLogs( const plFileName &newFolderName )
 
 uint32_t plStatusLog::fLoggingOff = false;
 
-plStatusLog::plStatusLog( uint8_t numDisplayLines, const plFileName &filename, uint32_t flags )
+plStatusLog::plStatusLog(uint8_t numDisplayLines, plFileName filename, uint32_t flags)
     : fFileHandle(), fSize(), fForceLog(), fMaxNumLines(numDisplayLines),
-      fDisplayPointer()
+      fFilename(std::move(filename)), fDisplayPointer()
 {
-    if (filename.IsValid())
-    {
-        fFilename = filename;
-    }
-    else
-    {
-        fFilename = "";
+    if (!fFilename.IsValid())
         flags |= kDontWriteFile;
-    }
 
     fOrigFlags = fFlags = flags;
 
@@ -391,7 +385,7 @@ void plStatusLog::IParseFileName(plFileName& fileNoExt, ST::string& ext) const
     ext = file.GetFileExt();
 }
 
-plStatusLog* plStatusLog::IFindLog(const plFileName& filename)
+plStatusLog* plStatusLog::IFindLog(std::string_view filename)
 {
     return plStatusLogMgr::GetInstance().FindLog(filename);
 }
@@ -425,17 +419,18 @@ void    plStatusLog::ILink( plStatusLog **back )
 //// IAddLine ////////////////////////////////////////////////////////////////
 //  Actually add a stinking line.
 
-void plStatusLog::IAddLine(const ST::string& line, uint32_t color)
+void plStatusLog::IAddLine(ST::string line, uint32_t color)
 {
     int     i;
 
     if(fLoggingOff && !fForceLog)
         return;
 
-    /// Scroll pointers up
     hsFILELock fileLock(fFileHandle);
     hsLockGuard(fileLock);
+    IPrintLineToFile(line);
 
+    /// Scroll pointers up
     if (fMaxNumLines > 0)
     {
         for( i = 0; i < fMaxNumLines - 1; i++ )
@@ -445,16 +440,14 @@ void plStatusLog::IAddLine(const ST::string& line, uint32_t color)
         }
 
         /// Add new
-        fLines[i] = line;
+        fLines[i] = std::move(line);
         fColors[i] = color;
     }
-
-    IPrintLineToFile(line);
 }
 
 //// AddLine /////////////////////////////////////////////////////////////////
 
-void plStatusLog::AddLine(uint32_t color, const ST::string& line)
+void plStatusLog::AddLine(uint32_t color, ST::string line)
 {
     if(fLoggingOff && !fForceLog)
         return;
@@ -471,9 +464,12 @@ void plStatusLog::AddLine(uint32_t color, const ST::string& line)
     }
 
     /// We might have some left over
-    if (startPos < line.size())
-    {
-        IAddLine(line.substr(startPos), color);
+    if (startPos < line.size()) {
+        // This is a single log line, so just move it into the log storage.
+        if (startPos == 0)
+            IAddLine(std::move(line), color);
+        else
+            IAddLine(line.substr(startPos), color);
     }
 }
 
