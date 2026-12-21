@@ -3085,17 +3085,41 @@ hsRef<RelVaultNode> VaultFindAgeSubAgeLink (const plAgeInfoStruct * info) {
 
 //============================================================================
 hsRef<RelVaultNode> VaultFindAgeChronicleEntry(const ST::string& entryName, int entryType) {
-    hsAssert(false, "eric, implement me");
-    return nullptr;
+    hsRef<RelVaultNode> result;
+    if (hsRef<RelVaultNode> rvnFldr = VaultGetAgeChronicleFolder()) {
+        NetVaultNode templateNode;
+        templateNode.SetNodeType(plVault::kNodeType_Chronicle);
+        VaultChronicleNode chrn(&templateNode);
+        chrn.SetEntryName(entryName);
+        if (entryType >= 0)
+            chrn.SetEntryType(entryType);
+        if (hsRef<RelVaultNode> rvnChrn = rvnFldr->GetChildNode(&templateNode, 255))
+            result = rvnChrn;
+    }
+
+    return result;
 }
 
 //============================================================================
-void VaultAddAgeChronicleEntry (
+void VaultAddAgeChronicleEntryAndWait(
     const ST::string& entryName,
     int               entryType,
     const ST::string& entryValue
 ) {
-    hsAssert(false, "eric, implement me");
+    if (hsRef<RelVaultNode> rvnChron = VaultFindAgeChronicleEntry(entryName, entryType)) {
+        VaultChronicleNode chrnNode(rvnChron);
+        chrnNode.SetEntryValue(entryValue);
+    } else if (hsRef<RelVaultNode> rvnFldr = VaultGetAgeChronicleFolder()) {
+        NetVaultNode templateNode;
+        templateNode.SetNodeType(plVault::kNodeType_Chronicle);
+        VaultChronicleNode chrnNode(&templateNode);
+        chrnNode.SetEntryName(entryName);
+        chrnNode.SetEntryType(entryType);
+        chrnNode.SetEntryValue(entryValue);
+        ENetError result;
+        if (hsRef<RelVaultNode> rvnChrn = VaultCreateNodeAndWait(&templateNode, &result))
+            VaultAddChildNode(rvnFldr->GetNodeId(), rvnChrn->GetNodeId(), 0, nullptr);
+    }
 }
 
 //============================================================================
