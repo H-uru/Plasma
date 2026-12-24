@@ -316,7 +316,6 @@ if(APPLE AND NOT CMAKE_CROSSCOMPILING)
             fixup_bundle("${CMAKE_INSTALL_PREFIX}/client/$<TARGET_FILE_NAME:plClient>.app" "" "${searchDirs}" IGNORE_ITEM Python)
             execute_process(COMMAND codesign --sign - --deep --force "${CMAKE_INSTALL_PREFIX}/client/$<TARGET_FILE_NAME:plClient>.app")
         ]]
-        DESTINATION client
     )
 endif()
 
