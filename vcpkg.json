@@ -73,7 +73,7 @@
         ]
       }
     },
-    "builtin-baseline": "eecf7c2a5db0c23fd0a9830007c9a0c26076ed74",
+    "builtin-baseline": "80cbb0883c148d10bb0dbd2544ae1588faeeea1f",
     "vcpkg-configuration": {
       "overlay-ports": ["./Scripts/Ports"],
       "overlay-triplets": ["./Scripts/Triplets"]
