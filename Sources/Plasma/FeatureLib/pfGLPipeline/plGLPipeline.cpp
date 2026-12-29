@@ -56,10 +56,6 @@ You can contact Cyan Worlds, Inc. by email legal@cyan.com
 #include "plGLPipeline.h"
 #include "plGLPlateManager.h"
 
-#ifdef HS_SIMD_INCLUDE
-#  include HS_SIMD_INCLUDE
-#endif
-
 plGLEnumerate plGLPipeline::enumerator;
 
 plGLPipeline::plGLPipeline(hsDisplayHndl display, hsWindowHndl window, const hsG3DDeviceModeRecord *devMode)
@@ -69,11 +65,6 @@ plGLPipeline::plGLPipeline(hsDisplayHndl display, hsWindowHndl window, const hsG
 }
 
 bool plGLPipeline::PreRender(plDrawable* drawable, std::vector<int16_t>& visList, plVisMgr* visMgr)
-{
-    return false;
-}
-
-bool plGLPipeline::PrepForRender(plDrawable* drawable, std::vector<int16_t>& visList, plVisMgr* visMgr)
 {
     return false;
 }
