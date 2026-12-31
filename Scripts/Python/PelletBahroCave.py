@@ -50,7 +50,6 @@ from PlasmaTypes import *
 from PlasmaConstants import *
 from PlasmaKITypes import *
 from xPsnlVaultSDL import *
-import time
 
 
 # ---------
@@ -88,8 +87,10 @@ sdlSolutions = []
 chronSolutions = []
 SymbolsOnSecs = 0.0
 
-#contants
+#constants
 sdlSolutionNames = ["plltImagerSolutionN","plltImagerSolutionE","plltImagerSolutionS","plltImagerSolutionW"]
+kLastThrowChronicle = "LastPelletBahroCaveThrow"
+kSinglePlayerThrowTimeCap = 870
 
 
 class PelletBahroCave(ptResponder):
@@ -107,15 +108,12 @@ class PelletBahroCave(ptResponder):
     def OnServerInitComplete(self):
         global gotPellet
         global lowerCave
-        global sdlSolutions
-        global chronSolutions
         
         ageSDL = PtGetAgeSDL()
         ageSDL.setFlags(SDLGotPellet.value,1,1)
         ageSDL.sendToClients(SDLGotPellet.value)
 
         for sdl in sdlSolutionNames:
-            ageSDL = PtGetAgeSDL()
             ageSDL.setFlags(sdl,1,1)
             ageSDL.sendToClients(sdl)
             ageSDL.setNotify(self.key,sdl,0.0)
@@ -137,19 +135,30 @@ class PelletBahroCave(ptResponder):
         linkmgr = ptNetLinkingMgr()
         link = linkmgr.getCurrAgeLink()
         spawnPoint = link.getSpawnPoint()
-
-        spTitle = spawnPoint.getTitle()
         spName = spawnPoint.getName()
         
         if spName == "LinkInPointLower":
             lowerCave = 1
-            avatar = 0
-            try:
-                avatar = PtGetLocalAvatar()
-            except:
-                PtDebugPrint("failed to get local avatar")
-                return
+            avatar = PtGetLocalAvatar()
             avatar.avatar.registerForBehaviorNotify(self.key)
+            if PtIsSinglePlayerMode():
+                PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We are in single player mode.")
+                # We are in SP mode so check if we have a pellet recipe set from our last upper cave visit.
+                pelletSDL = ageSDL[SDLGotPellet.value][0]
+                # Also check if we have a time for our last throw
+                lastThrowEntry = ptAgeVault().findChronicleEntry(kLastThrowChronicle)
+                if pelletSDL and lastThrowEntry:
+                    PtDebugPrint("PelletBahroCave.OnServerInitComplete(): We visited the upper cave with a pellet before.")
+                    timeSinceThrow = PtGetServerTime() - int(lastThrowEntry.getValue())
+                    PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): We dropped the pellet {timeSinceThrow}s ago.")
+                    if timeSinceThrow <= kSinglePlayerThrowTimeCap:
+                        PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): Which is within {kSinglePlayerThrowTimeCap}s. Run responder.")
+                        gotPellet = pelletSDL
+                        RespFadeInPellet.run(self.key)
+                    else:
+                        PtDebugPrint(f"PelletBahroCave.OnServerInitComplete(): Missed the {kSinglePlayerThrowTimeCap}s window, sorry.")
+                    # Reset the SDL var so this doesn't keep re-occuring on subsequent link-ins.
+                    pelletSDL = ageSDL[SDLGotPellet.value] = (0,)
         else:
             lowerCave = 0
             vault = ptVault()
@@ -158,33 +167,25 @@ class PelletBahroCave(ptResponder):
                 entryValue = entry.getValue()
                 gotPellet = int(entryValue)
                 if gotPellet != 0:
-                    entry.setValue("%d" % (0))
+                    entry.setValue("0")
                     entry.save()
                     avatar = PtGetLocalAvatar()
                     avatar.avatar.registerForBehaviorNotify(self.key)
+                    ptAgeVault().addChronicleEntry(kLastThrowChronicle, 0, str(PtGetServerTime()))
                 else:
                     return
             else:
                 return
             
-            try:
-                ageSDL = PtGetAgeSDL()
-            except:
-                PtDebugPrint("PelletBahroCave.OnServerInitComplete():\tERROR---Cannot find the PelletBahroCave Age SDL")
-                ageSDL[SDLGotPellet.value] = (0,)
-        
             ageSDL.setNotify(self.key,SDLGotPellet.value,0.0)
-        
             pelletSDL = ageSDL[SDLGotPellet.value][0]
             if pelletSDL != gotPellet:
                 ageSDL[SDLGotPellet.value] = (gotPellet,)
         
-            PtDebugPrint("PelletBahroCave:OnServerInitComplete:  SDL for pellet is now %d" % (gotPellet))
+            PtDebugPrint(f"PelletBahroCave.OnServerInitComplete():  SDL for pellet is now {gotPellet}")
 
 
     def OnSDLNotify(self,VARname,SDLname,playerID,tag):
-        global sdlSolutions
-
         if VARname in sdlSolutionNames:
             id = sdlSolutionNames.index(VARname)
             ageSDL = PtGetAgeSDL()
@@ -193,34 +194,26 @@ class PelletBahroCave(ptResponder):
 
 
     def OnBehaviorNotify(self,type,id,state):
-        global gotPellet
-        global lowerCave
-        
-        PtDebugPrint("PelletBahroCave.OnBehaviorNotify(): %d" % (type))
-        if type == PtBehaviorTypes.kBehaviorTypeLinkIn and state:
-            if not lowerCave:
-                if gotPellet != 0:
-                    RespFadeInPellet.run(self.key)
-                    cam = ptCamera()
-                    cam.disableFirstPersonOverride()
-                    cam.undoFirstPerson()
-        if type == PtBehaviorTypes.kBehaviorTypeLinkIn and not state:
-            if lowerCave:
-                pass
-                #self.IPruneDrops()
-            avatar = PtGetLocalAvatar()
-            avatar.avatar.unRegisterForBehaviorNotify(self.key)
+        PtDebugPrint(f"PelletBahroCave.OnBehaviorNotify(): {type}")
+        if type == PtBehaviorTypes.kBehaviorTypeLinkIn:
+            if state and not lowerCave and gotPellet != 0:
+                RespFadeInPellet.run(self.key)
+                cam = ptCamera()
+                cam.disableFirstPersonOverride()
+                cam.undoFirstPerson()
+            if not state:
+                avatar = PtGetLocalAvatar()
+                avatar.avatar.unRegisterForBehaviorNotify(self.key)
 
 
     def OnNotify(self,state,id,events):
-        global gotPellet
         global SymbolsOnSecs
         
         if (id == RespFadeInPellet.id and gotPellet):
-            self.IDropUpper(gotPellet)
+            self.IDropUpper()
         
         if (id == RespDropPellet.id and gotPellet):
-            PtDebugPrint("PelletBahroCave.OnNotify: RespDropPellet callback, will now play FX")
+            PtDebugPrint("PelletBahroCave.OnNotify(): RespDropPellet callback, will now play FX")
             pellet = (gotPellet - 300)
             if pellet <= 0:
                 if pellet <= -250:
@@ -274,8 +267,8 @@ class PelletBahroCave(ptResponder):
             self.PlaySymbols(0)
 
 
-    def IDropUpper(self,recipe):       
-        PtDebugPrint("in IDropUpper.")
+    def IDropUpper(self):       
+        PtDebugPrint("PelletBahroCave.IDropUpper(): Dropping pellet.")
         RespDropPellet.run(self.key,state="upper")
 
 
@@ -300,25 +293,19 @@ class PelletBahroCave(ptResponder):
 
 
     def ShowSymbols(self):
-        global sdlSolutions
         ageSDL = PtGetAgeSDL()
-        n = 0
-        for sdl in sdlSolutions:
+        for n, sdl in enumerate(sdlSolutions):
             if sdlSolutions[n] != chronSolutions[n]:
                 newVal = chronSolutions[n]
                 ageSDL[sdlSolutionNames[n]] = (newVal,)
                 sdlSolutions[n] = newVal
-            n += 1
         PtDebugPrint("SDL solutions list now = ",sdlSolutions)
 
 
     def PlaySymbols(self,state):
-        n = 0
-        while n < len(sdlSolutions):
-            symstate = symbolStates[sdlSolutions[n]]
+        for n, sdl in enumerate(sdlSolutions):
+            symstate = symbolStates[sdl]
             if state:
                 respListSymbolsOn[n].run(self.key,state=symstate)
             else:
                 respListSymbolsOff[n].run(self.key,state=symstate)
-            n += 1
-

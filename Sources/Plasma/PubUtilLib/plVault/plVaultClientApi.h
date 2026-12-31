@@ -380,7 +380,7 @@ hsRef<RelVaultNode> VaultFindAgeSubAgeLink(const plAgeInfoStruct * info);
 hsRef<RelVaultNode> VaultFindAgeChildAgeLink(const plAgeInfoStruct * info);
 hsRef<RelVaultNode> VaultFindAgeChronicleEntry(const ST::string& entryName, int entryType = -1);
 // if entry of same name and type already exists, value is updated
-void           VaultAddAgeChronicleEntry (
+void           VaultAddAgeChronicleEntryAndWait(
     const ST::string& entryName,
     int               entryType,
     const ST::string& entryValue
